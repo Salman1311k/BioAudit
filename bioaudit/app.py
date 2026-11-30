@@ -24,9 +24,18 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-      #MainMenu, footer, header[data-testid="stHeader"] {visibility: hidden; height: 0;}
+      #MainMenu, footer, header[data-testid="stHeader"], [data-testid="stToolbar"],
+      [data-testid="stDecoration"], [data-testid="stStatusWidget"] {display: none !important;}
+      html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
+        background: #eef3fb !important; overflow: hidden !important;
+      }
       .block-container {padding: 0 !important; max-width: 100% !important;}
-      iframe {border: 0;}
+      /* Let BioAudit fill the window so it scrolls like a normal website. */
+      iframe {
+        position: fixed !important; inset: 0 !important;
+        width: 100vw !important; height: 100vh !important;
+        border: 0 !important; z-index: 999;
+      }
     </style>
     """,
     unsafe_allow_html=True,
@@ -54,6 +63,6 @@ except (FileNotFoundError, RuntimeError) as err:
 
 # Our own bundled HTML is trusted. Never pass user-supplied content here.
 if hasattr(st, "iframe"):  # current Streamlit
-    st.iframe(page, height=1400)
+    st.iframe(page, height=800)
 else:  # older Streamlit releases
-    components.html(page, height=1400, scrolling=True)
+    components.html(page, height=800, scrolling=True)

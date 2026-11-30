@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BioAudit — Oncology Evidence Audit</title>
+<meta name="description" content="BioAudit screens oncology trial reports for internal inconsistencies, surrogate endpoints, spin, and missing safety or absolute-effect data. Runs entirely in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b2a3b'/%3E%3Ccircle cx='15' cy='15' r='7' fill='none' stroke='%2327c7b0' stroke-width='3'/%3E%3Cpath d='M20 20l6 6' stroke='%2327c7b0' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f4f7f9; --surface:#ffffff; --ink:#0b2a3b; --muted:#5b7080; --line:#dbe4ea;
+  --teal:#0b8f84; --teal-soft:#e0f4f1; --navy:#0b2a3b;
+  --high:#c23a2b; --high-soft:#fbe9e6; --med:#b7791f; --med-soft:#fdf3dc; --low:#4a6b8a; --low-soft:#e8eff6;
+  --good:#1f8a5b; --good-soft:#e1f4ea;
+  --shadow:0 1px 2px rgba(11,42,59,.06),0 4px 16px rgba(11,42,59,.06);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#08141c; --surface:#0f212c; --ink:#e6f0f5; --muted:#8fa6b5; --line:#1f3646;
+    --teal:#2fd0bb; --teal-soft:#0f3a3a; --navy:#e6f0f5;
+    --high:#ff8a78; --high-soft:#3a1814; --med:#f0b95a; --med-soft:#3a2d10; --low:#8fb4d6; --low-soft:#152a3a;
+    --good:#4fd49a; --good-soft:#103527;
+    --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--teal)}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+header.top{background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;padding:18px 0 10px}
+.brand svg{flex:none}
+.brand h1{margin:0;font-size:22px;letter-spacing:-.01em;line-height:1.1}
+.brand h1 span{color:var(--teal)}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:13px}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;padding-bottom:0;margin-bottom:-1px}
+nav.tabs button{appearance:none;background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;font:inherit;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--teal)}
+nav.tabs button:focus-visible,button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+main{padding:22px 0 60px}
+section.panel{display:none}
+section.panel.active{display:block}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+.card h2{margin:0 0 4px;font-size:17px}
+.card .sub{margin:0 0 12px;color:var(--muted);font-size:14px}
+textarea{width:100%;min-height:200px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;font-size:15px;background:var(--bg);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.btn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:9px 14px;border-radius:10px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+@media (prefers-color-scheme:dark){.btn.primary{color:#04201d}}
+.btn.ghost{font-weight:500;color:var(--muted)}
+.btn:hover{filter:brightness(.97)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;color:var(--muted);background:var(--bg);cursor:pointer;font:inherit;font-size:13px}
+.note{font-size:13px;color:var(--muted);margin:12px 0 0}
+.privacy{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--muted);margin-top:10px}
+/* results */
+#result{display:none}
+.hero{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.ring{position:relative;width:128px;height:128px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .num b{font-size:34px;line-height:1}
+.ring .num small{color:var(--muted);font-size:12px}
+.hero h2{font-size:22px;margin:0}
+.hero p{margin:4px 0 0;color:var(--muted);font-size:14px;max-width:46ch}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:16px}
+.fact{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.fact small{display:block;color:var(--muted);font-size:12px}
+.fact b{font-size:15px;word-break:break-word}
+.flag{border-left:4px solid var(--low);background:var(--low-soft);border-radius:8px;padding:10px 12px;margin:8px 0}
+.flag.high{border-color:var(--high);background:var(--high-soft)}
+.flag.medium{border-color:var(--med);background:var(--med-soft)}
+.flag .t{font-weight:700;font-size:15px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.tag{font-size:11px;text-transform:uppercase;letter-spacing:.05em;font-weight:700;padding:1px 7px;border-radius:999px;border:1px solid currentColor}
+.flag.high .tag{color:var(--high)}.flag.medium .tag{color:var(--med)}.flag.low .tag{color:var(--low)}
+.flag p{margin:4px 0 0;font-size:14px}
+.good{display:flex;gap:8px;align-items:flex-start;padding:6px 0;font-size:14px}
+.good i{font-style:normal;color:var(--good);font-weight:700}
+.info{font-size:14px;background:var(--teal-soft);border-radius:8px;padding:10px 12px;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:12px}
+.scroll{overflow-x:auto}
+/* calculators */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label.f{display:block;font-size:13px;color:var(--muted)}
+label.f input{display:block;width:100%;margin-top:4px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:15px;background:var(--bg);color:var(--ink)}
+.out{margin-top:12px;font-size:14px}
+.out .ok{color:var(--good);font-weight:700}.out .bad{color:var(--high);font-weight:700}
+/* checklist */
+.grp h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--teal);margin:18px 0 6px}
+.item{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.item span{font-size:15px;flex:1}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}
+.seg button{appearance:none;border:0;background:var(--surface);color:var(--muted);padding:6px 10px;font:inherit;font-size:13px;cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on.y{background:var(--good-soft);color:var(--good);font-weight:700}
+.seg button.on.n{background:var(--high-soft);color:var(--high);font-weight:700}
+.seg button.on.u{background:var(--low-soft);color:var(--low);font-weight:700}
+.seg button.on.m{background:var(--teal-soft);color:var(--teal);font-weight:700}
+.modeseg{display:inline-flex;margin-bottom:12px}
+.modeseg button{padding:8px 14px;font-size:14px}
+.sticky-score{position:sticky;bottom:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-top:14px;display:flex;justify-content:space-between;gap:10px;align-items:center;box-shadow:var(--shadow)}
+dl.guide dt{font-weight:700;margin-top:14px}
+dl.guide dd{margin:2px 0 0;color:var(--muted);font-size:14px}
+footer{border-top:1px solid var(--line);padding:18px 0 30px;color:var(--muted);font-size:12.5px}
+.empty{color:var(--muted);font-size:14px}
+select{display:block;width:100%;margin-top:4px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:15px;background:var(--bg);color:var(--ink)}
+input[type=file]{padding:7px 8px;font-size:13px}
+.status{display:inline-block;font-weight:700;font-size:13px;padding:3px 12px;border-radius:999px;border:1px solid currentColor;margin-bottom:6px}
+.status.preserved{color:var(--good)}.status.partial{color:var(--med)}.status.degraded{color:var(--high)}.status.inconclusive{color:var(--low)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:14px}
+.kpi{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.kpi small{display:block;color:var(--muted);font-size:12px}.kpi b{font-size:20px}
+svg.chart{width:100%;height:auto;display:block}
+svg.chart text{fill:var(--ink);font:12px ui-sans-serif,system-ui,sans-serif}
+svg.chart text.m{fill:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted);margin-top:6px}
+.bar{height:8px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:var(--teal);transition:width .2s}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.warnc{color:var(--high);font-weight:700}
+.exp{font-size:14px;margin:6px 0}.exp b{display:inline-block;min-width:3.2em}
+@media (max-width:520px){.item{flex-direction:column;align-items:flex-start}.hero{justify-content:center;text-align:center}}
+@media print{
+  header.top nav,.row,.btn,#inputCard,#cInputCard,footer .noprint,.sticky-score{display:none!important}
+  body{background:#fff;color:#000}.card{box-shadow:none;break-inside:avoid}
+  section.panel{display:none!important}section.panel.active{display:block!important}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="BioAudit logo">
+        <rect width="40" height="40" rx="10" fill="#0b2a3b"/>
+        <circle cx="18" cy="18" r="8.5" fill="none" stroke="#27c7b0" stroke-width="3"/>
+        <path d="M14 18.5l3 3 5-6" fill="none" stroke="#27c7b0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M24.5 24.5l7 7" stroke="#27c7b0" stroke-width="3.4" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <h1>Bio<span>Audit</span></h1>
+        <p>Oncology evidence audit — papers, models and cohorts</p>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Tools">
+      <button role="tab" aria-selected="true" data-tab="audit">Text audit</button>
+      <button role="tab" aria-selected="false" data-tab="cohort">Cohort audit</button>
+      <button role="tab" aria-selected="false" data-tab="numbers">Number check</button>
+      <button role="tab" aria-selected="false" data-tab="checklist">Appraisal checklist</button>
+      <button role="tab" aria-selected="false" data-tab="guide">Guide</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- AUDIT -->
+<section id="audit" class="panel active" role="tabpanel">
+  <div class="card" id="inputCard">
+    <div class="seg modeseg" id="modeseg" role="group" aria-label="What to audit">
+      <button type="button" class="m on" data-mode="trial" aria-pressed="true">Trial report</button>
+      <button type="button" class="m" data-mode="model" aria-pressed="false">Prediction model</button>
+    </div>
+    <h2 id="inH">Audit a trial report</h2>
+    <p class="sub" id="inSub">Paste an abstract or results section. BioAudit extracts design, endpoints and statistics, re-computes what it can, and flags what deserves a closer look.</p>
+    <textarea id="src" placeholder="Paste an oncology trial abstract or results text here…" aria-label="Text to audit"></textarea>
+    <div class="row">
+      <button class="btn primary" id="run">Run audit</button>
+      <button class="btn ghost" id="clear">Clear</button>
+      <span class="note" style="margin:0 0 0 auto">Try an example:</span>
+      <div class="chips" id="samples"></div>
+    </div>
+    <p class="note" id="err" role="alert" style="color:var(--high);margin-top:8px"></p>
+    <div class="privacy"><span aria-hidden="true">🔒</span><span>Analysis runs in your browser. Nothing you paste is uploaded or stored.</span></div>
+  </div>
+
+  <div id="result">
+    <div class="card">
+      <div class="hero" id="hero"></div>
+      <div class="facts" id="facts"></div>
+    </div>
+    <div class="card"><h2>Flags</h2><p class="sub" id="flagsub"></p><div id="flags"></div></div>
+    <div class="card" id="numcard"><h2 id="numh">Numbers extracted</h2><p class="sub" id="numsub">Hazard ratios found in the text, with the p-value implied by each confidence interval.</p><div class="scroll" id="nums"></div><div id="infos"></div></div>
+    <div class="card"><h2>What reads well</h2><div id="goods"></div></div>
+    <div class="row" style="margin-top:0">
+      <button class="btn" id="copy">Copy report</button>
+      <button class="btn" id="print">Print / save as PDF</button>
+      <span class="note" id="copied" style="margin:0"></span>
+    </div>
+    <p class="note">This is an automated screen of how a trial is reported, not a judgement of whether a treatment works and not medical advice. Pattern matching can miss or misread things; always check the full paper, protocol and registry record.</p>
+  </div>
+</section>
+
+<!-- COHORT -->
+<section id="cohort" class="panel" role="tabpanel">
+  <div class="card" id="cInputCard">
+    <h2>Test a survival model on an external cohort</h2>
+    <p class="sub">Upload a development cohort and an independent external cohort: one row per patient, with survival time, event status and numeric feature columns such as gene expression. Column names must match between files. BioAudit fits a penalized Cox model on the development cohort, tests it on the external one, and shows <b>why</b> performance changed.</p>
+    <div class="grid2">
+      <label class="f">Development cohort (CSV / TSV)<input type="file" id="fDev" accept=".csv,.tsv,.txt"></label>
+      <label class="f">External cohort (CSV / TSV)<input type="file" id="fExt" accept=".csv,.tsv,.txt"></label>
+    </div>
+    <div class="row">
+      <button class="btn" id="demoBtn" type="button">Use synthetic demo data</button>
+      <button class="btn ghost" id="demoDl" type="button">Download demo CSVs</button>
+      <span class="note" id="fileInfo" style="margin:0"></span>
+    </div>
+    <div id="mapBox" style="display:none">
+      <div class="grid2" style="margin-top:14px">
+        <label class="f">Time column<select id="selTime"></select></label>
+        <label class="f">Event column<select id="selEvent"></select></label>
+        <label class="f">Features in model<select id="selK"><option value="5">5</option><option value="10" selected>10</option><option value="15">15</option><option value="20">20</option></select></label>
+        <label class="f">Shrinkage<select id="selL"><option value="1">Light</option><option value="5" selected>Moderate</option><option value="20">Strong</option></select></label>
+      </div>
+      <div class="row"><button class="btn primary" id="runCohort" type="button">Run cohort audit</button><span class="note" id="prog" style="margin:0"></span></div>
+      <div class="bar" aria-hidden="true"><i id="progBar"></i></div>
+    </div>
+    <p class="note" id="cErr" role="alert" style="color:var(--high);margin-top:8px"></p>
+    <div class="privacy"><span aria-hidden="true">🔒</span><span>Files are read and analyzed in your browser and are never uploaded. Use de-identified data only.</span></div>
+  </div>
+
+  <div id="cResult" style="display:none">
+    <div class="card" id="cHero"></div>
+    <div class="card"><h2>Performance ladder</h2><p class="sub">C-index at each step, from the optimistic development estimate down to what the model achieves in the external cohort. Bars are 95% bootstrap intervals, or ± one SD across folds for cross-validation.</p><div id="cLadder"></div></div>
+    <div class="card"><h2>Why did performance change?</h2><p class="sub">The total gap between the development estimate and external performance, split into four parts that add up exactly. Red bars cost performance, green bars add it.</p><div id="cWater"></div><div id="cWhy"></div></div>
+    <div class="card"><h2>Model features</h2><p class="sub">Coefficients are per 1 SD, on the log-hazard scale. External coefficients come from refitting the same features in the external cohort. Shift is the standardized mean difference between cohorts.</p><div class="scroll" id="cFeat"></div></div>
+    <div class="card"><h2>Calibration and risk groups</h2><div class="scroll" id="cCal"></div></div>
+    <div class="card"><h2>Dataset shift</h2><div id="cShift"></div></div>
+    <div class="card"><h2>What to do next</h2><div id="cRecs"></div></div>
+    <div class="card"><h2>Cohorts</h2><div class="scroll" id="cSum"></div></div>
+    <div class="row" style="margin-top:0"><button class="btn" id="cCopy" type="button">Copy summary</button><button class="btn" id="cPrint" type="button">Print / save as PDF</button><span class="note" id="cCopied" style="margin:0"></span></div>
+    <p class="note">This is a screening analysis, not a validated clinical tool and not medical advice. It uses a penalized Cox model with univariate feature selection, not your own model. "Structure" here means the correlation structure among model features. It is a simple proxy and does not replace causal-structure learning such as DirectLiNGAM. Thresholds are heuristic defaults. Results depend on cohort size and event counts.</p>
+  </div>
+</section>
+
+<!-- NUMBERS -->
+<section id="numbers" class="panel" role="tabpanel">
+  <div class="card">
+    <h2>Hazard ratio consistency</h2>
+    <p class="sub">Enter a reported HR, its 95% CI and (optionally) its p-value. BioAudit back-calculates the p-value from the interval.</p>
+    <div class="grid2">
+      <label class="f">Hazard ratio<input id="hr" inputmode="decimal" placeholder="0.72"></label>
+      <label class="f">CI lower<input id="lo" inputmode="decimal" placeholder="0.61"></label>
+      <label class="f">CI upper<input id="hi" inputmode="decimal" placeholder="0.85"></label>
+      <label class="f">Reported p (optional)<input id="rp" inputmode="decimal" placeholder="0.001"></label>
+    </div>
+    <div class="out" id="hrout"></div>
+  </div>
+  <div class="card">
+    <h2>Relative vs absolute effect</h2>
+    <p class="sub">Turn event counts into absolute risk difference, relative risk reduction and number needed to treat. A = experimental arm, B = control arm.</p>
+    <div class="grid2">
+      <label class="f">Events in A<input id="eA" inputmode="numeric" placeholder="30"></label>
+      <label class="f">Patients in A<input id="nA" inputmode="numeric" placeholder="100"></label>
+      <label class="f">Events in B<input id="eB" inputmode="numeric" placeholder="40"></label>
+      <label class="f">Patients in B<input id="nB" inputmode="numeric" placeholder="100"></label>
+    </div>
+    <div class="out" id="rateout"></div>
+  </div>
+  <div class="card">
+    <h2>Median difference</h2>
+    <p class="sub">Compare median survival or PFS between arms.</p>
+    <div class="grid2">
+      <label class="f">Median A (months)<input id="mA" inputmode="decimal" placeholder="14.8"></label>
+      <label class="f">Median B (months)<input id="mB" inputmode="decimal" placeholder="11.2"></label>
+    </div>
+    <div class="out" id="medout"></div>
+  </div>
+  <div class="card">
+    <h2>Why did performance drop? Attenuation vs structure</h2>
+    <p class="sub">For a prediction model that lost accuracy in an external cohort. Compare one key coefficient (e.g. a pathway effect) between cohorts and, if you have it, a structural distance between the learned causal graphs (0 to 1). The thresholds are adjustable defaults for illustration, not validated clinical standards.</p>
+    <div class="grid2">
+      <label class="f">C-index, development<input id="cD" inputmode="decimal" placeholder="0.76"></label>
+      <label class="f">C-index, external<input id="cE" inputmode="decimal" placeholder="0.57"></label>
+      <label class="f">Key coefficient, development<input id="bD" inputmode="decimal" placeholder="0.50"></label>
+      <label class="f">Key coefficient, external<input id="bE" inputmode="decimal" placeholder="0.33"></label>
+      <label class="f">Structural distance (0–1)<input id="sD" inputmode="decimal" placeholder="0.18"></label>
+      <label class="f">Attenuation threshold<input id="tA" inputmode="decimal" value="0.20"></label>
+      <label class="f">Structure threshold<input id="tS" inputmode="decimal" value="0.25"></label>
+    </div>
+    <div class="out" id="trout"></div>
+  </div>
+</section>
+
+<!-- CHECKLIST -->
+<section id="checklist" class="panel" role="tabpanel">
+  <div class="card">
+    <h2>Appraisal checklist</h2>
+    <p class="sub">For when you have the full paper. Mark each item Yes, No or Unsure. The score covers only items you answered Yes or No.</p>
+    <div id="cl"></div>
+    <div class="sticky-score"><div><b id="clscore">—</b><div class="note" style="margin:0" id="clnote">Answer items to see a score</div></div><button class="btn ghost" id="clreset">Reset</button></div>
+  </div>
+</section>
+
+<!-- GUIDE -->
+<section id="guide" class="panel" role="tabpanel">
+  <div class="card">
+    <h2>What BioAudit checks</h2>
+    <dl class="guide">
+      <dt>Internal consistency</dt><dd>The hazard ratio should sit inside its confidence interval, near its centre on a log scale, and the p-value should agree with whether the interval crosses 1.</dd>
+      <dt>Surrogate endpoints</dt><dd>PFS, DFS, response rate and pCR are quicker to measure than overall survival but do not always predict it. How well they do depends on the cancer and treatment, so BioAudit asks whether OS or quality of life backs them up.</dd>
+      <dt>Assessor bias</dt><dd>Progression and response involve judgement on imaging. In open-label trials, check for blinded independent central review.</dd>
+      <dt>Spin</dt><dd>Phrases like "trend toward" or "encouraging activity" attached to a non-significant primary result.</dd>
+      <dt>Relative vs absolute</dt><dd>A hazard ratio alone does not tell a patient how many months or what percentage of people benefit.</dd>
+      <dt>Safety and quality of life</dt><dd>Benefit in oncology has to be weighed against toxicity. Missing safety data in a results summary is a red flag.</dd>
+      <dt>Early stopping, post hoc and subgroup findings</dt><dd>These tend to overestimate effects or generate hypotheses rather than confirm them.</dd>
+    </dl>
+  </div>
+  <div class="card">
+    <h2>What the cohort audit does</h2>
+    <dl class="guide">
+      <dt>The model</dt><dd>A ridge-penalized Cox model on the features that screen best in the development cohort alone. The external cohort never influences feature selection or fitting.</dd>
+      <dt>The performance ladder</dt><dd>Apparent development C-index, cross-validated C-index, external C-index for the model as developed, with the external inputs re-standardized, and with a model refit inside the external cohort.</dd>
+      <dt>Where the gap comes from</dt><dd>The total difference is split into optimism, less signal in the external cohort, changed effects, and input scale or platform. The four parts sum exactly to the total.</dd>
+      <dt>Shift and structure</dt><dd>Per-feature standardized mean differences, coefficient transfer, and the change in correlation among model features. This is a simple stand-in for structure; it is not causal discovery.</dd>
+    </dl>
+  </div>
+  <div class="card">
+    <h2>What the prediction-model audit checks</h2>
+    <dl class="guide">
+      <dt>External validation</dt><dd>Omics survival models usually look better in the data they were built on. An independent cohort is the minimum evidence that a model transports.</dd>
+      <dt>A drop with no explanation</dt><dd>Reporting that performance fell is not the same as knowing why. A lower C-index can come from a weaker effect, a different case-mix, a different assay or platform, or plain noise. BioAudit flags papers that report a drop without diagnosing it.</dd>
+      <dt>Calibration and uncertainty</dt><dd>A model can rank patients well and still give wrong risks. Point estimates with no confidence interval hide whether a difference between cohorts is real.</dd>
+      <dt>Leakage, baselines and events</dt><dd>Feature selection on all samples before validation inflates results. A simple Cox model on stage and age is the benchmark to beat. For survival, events matter more than patient count.</dd>
+    </dl>
+  </div>
+  <div class="card">
+    <h2>How the score works</h2>
+    <p class="sub" style="margin:0">Start at 100. High-severity flags subtract 15, medium 8, low 3. The score describes the quality and transparency of the reporting in the text you pasted. It says nothing about whether the treatment is effective. An abstract can score low simply because it is short.</p>
+  </div>
+  <div class="card">
+    <h2>Limits</h2>
+    <p class="sub" style="margin:0">The engine uses text patterns, so unusual wording, tables, figures and non-English text may be missed. Back-calculated p-values use a normal approximation and can differ from log-rank results. Treat every flag as a prompt to look, not a verdict.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><b>BioAudit</b> · bioaudit.org · Educational and research-appraisal tool. Not medical advice and not a substitute for expert critical appraisal. <span class="noprint">Examples shown are fictional.</span></div>
+  </div>
+</footer>
+
+<script src="engine.js"></script>
+<script src="samples.js"></script>
+<script src="cohort.js"></script>
+<script>
+(function () {
+  var E = window.BioAuditEngine, $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var last = null;
+
+  /* tabs */
+  var tabs = document.querySelectorAll('nav.tabs button');
+  tabs.forEach(function (b) {
+    b.addEventListener('click', function () {
+      tabs.forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+      document.querySelectorAll('section.panel').forEach(function (p) { p.classList.toggle('active', p.id === b.dataset.tab); });
+      window.scrollTo(0, 0);
+    });
+  });
+
+  /* mode + samples */
+  var mode = 'trial';
+  var COPY = {
+    trial: { h: 'Audit a trial report', sub: 'Paste an abstract or results section. BioAudit extracts design, endpoints and statistics, re-computes what it can, and flags what deserves a closer look.', ph: 'Paste an oncology trial abstract or results text here…' },
+    model: { h: 'Audit a prediction-model paper', sub: 'Paste the abstract or methods/results of an ML or statistical survival/risk model. BioAudit checks external validation, whether a performance drop is explained, calibration, uncertainty, leakage and baselines.', ph: 'Paste a prediction-model abstract or methods/results text here…' }
+  };
+  function renderSamples() {
+    var list = mode === 'model' ? (window.BIOAUDIT_MODEL_SAMPLES || []) : (window.BIOAUDIT_SAMPLES || []);
+    $('samples').innerHTML = '';
+    list.forEach(function (s) {
+      var c = document.createElement('button');
+      c.className = 'chip'; c.textContent = s.label; c.type = 'button';
+      c.addEventListener('click', function () { $('src').value = s.text; run(); });
+      $('samples').appendChild(c);
+    });
+  }
+  document.querySelectorAll('#modeseg button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      mode = b.dataset.mode;
+      document.querySelectorAll('#modeseg button').forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      $('inH').textContent = COPY[mode].h; $('inSub').textContent = COPY[mode].sub; $('src').placeholder = COPY[mode].ph;
+      $('src').value = ''; $('result').style.display = 'none'; $('err').textContent = ''; last = null;
+      renderSamples();
+    });
+  });
+  renderSamples();
+
+  /* audit */
+  var COLORS = { strong: 'var(--good)', sound: 'var(--teal)', caution: 'var(--med)', concern: 'var(--high)' };
+  var BLURB = {
+    strong: 'Few reporting concerns were found in this text.',
+    sound: 'Mostly well reported, with a few points worth checking.',
+    caution: 'Several reporting issues. Verify against the full paper and registry.',
+    concern: 'Serious reporting problems found. Do not rely on this text alone.'
+  };
+  function run() {
+    var r = mode === 'model' ? E.analyzeModel($('src').value) : E.analyze($('src').value);
+    var box = $('result');
+    $('err').textContent = '';
+    if (!r.ok) { $('err').textContent = r.message; box.style.display = 'none'; last = null; return; }
+    last = r; box.style.display = 'block';
+    var C = 2 * Math.PI * 52, off = C * (1 - r.score / 100), col = COLORS[r.grade.k];
+    $('hero').innerHTML =
+      '<div class="ring"><svg width="128" height="128" viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="52" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="64" cy="64" r="52" fill="none" stroke="' + col + '" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/></svg><div class="num"><b>' + r.score + '</b><small>of 100</small></div></div>' +
+      '<div><h2 style="color:' + col + '">' + esc(r.grade.label) + '</h2><p>' + BLURB[r.grade.k] + ' This scores reporting quality, not whether the treatment works.</p></div>';
+    var f = r.facts, hs = r.flags.filter(function (x) { return x.sev === 'high'; }).length, facts;
+    if (r.kind === 'model') facts = r.factList;
+    else facts = [
+      ['Phase', f.phase || 'Not found'], ['Design', f.randomized ? 'Randomized' : 'Not stated'], ['Blinding', f.blinding],
+      ['Primary endpoint', f.primary.length ? f.primary.join(', ') : 'Not found'], ['Largest n found', f.n || 'Not found'],
+      ['Registry ID', f.registry || 'None found'], ['Flags', r.flags.length + (hs ? ' (' + hs + ' high)' : '')]
+    ];
+    $('facts').innerHTML = facts.map(function (x) { return '<div class="fact"><small>' + x[0] + '</small><b>' + esc(x[1]) + '</b></div>'; }).join('');
+    $('flagsub').textContent = r.flags.length ? 'Ordered by severity. Each one is a prompt to check, not a verdict.' : '';
+    $('flags').innerHTML = r.flags.length ? r.flags.map(function (x) {
+      return '<div class="flag ' + x.sev + '"><div class="t"><span class="tag">' + x.sev + '</span>' + esc(x.title) + '</div><p>' + esc(x.detail) + '</p></div>';
+    }).join('') : '<p class="empty">No flags raised.</p>';
+    if (r.kind === 'model') {
+      $('numh').textContent = 'Performance figures found';
+      $('numsub').textContent = 'Values found near metric names. Check each against the paper: a figure may be a development, external or predicted value.';
+      $('nums').innerHTML = r.metrics.length ? '<table><thead><tr><th>Metric</th><th>Value</th><th>Interval or range</th></tr></thead><tbody>' +
+        r.metrics.map(function (m) { return '<tr><td>' + esc(m.name) + '</td><td>' + m.v + '</td><td>' + (m.lo != null ? (m.range ? 'range ' : '95% CI ') + m.lo + ' – ' + m.hi : '—') + '</td></tr>'; }).join('') + '</tbody></table>' :
+        '<p class="empty">No discrimination metric value found.</p>';
+    } else if (f.hrs.length) {
+      $('numh').textContent = 'Numbers extracted';
+      $('numsub').textContent = 'Hazard ratios found in the text, with the p-value implied by each confidence interval.';
+      $('numcard').style.display = '';
+      $('nums').innerHTML = '<table><thead><tr><th>HR</th><th>95% CI</th><th>Reported p</th><th>p implied by CI</th><th>CI excludes 1?</th></tr></thead><tbody>' +
+        f.hrs.map(function (h) { return '<tr><td>' + h.hr + '</td><td>' + h.lo + ' – ' + h.hi + '</td><td>' + (h.p ? esc(h.p.raw.replace(/\s+/g, '')) : '—') + '</td><td>' + E.fmtP(h.calcP) + '</td><td>' + (h.ciSig ? 'Yes' : 'No') + '</td></tr>'; }).join('') + '</tbody></table>';
+    } else {
+      $('numh').textContent = 'Numbers extracted';
+      $('numsub').textContent = 'Hazard ratios found in the text, with the p-value implied by each confidence interval.';
+      $('nums').innerHTML = '<p class="empty">No hazard ratio with a readable confidence interval found.</p>';
+    }
+    $('infos').innerHTML = r.info.map(function (i) { return '<div class="info">' + esc(i) + '</div>'; }).join('');
+    $('goods').innerHTML = r.strengths.length ? r.strengths.map(function (s) { return '<div class="good"><i>✓</i><span>' + esc(s) + '</span></div>'; }).join('') : '<p class="empty">Nothing positive could be confirmed from this text.</p>';
+    $('copied').textContent = '';
+    $('hero').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  $('run').addEventListener('click', run);
+  $('clear').addEventListener('click', function () { $('src').value = ''; $('result').style.display = 'none'; last = null; });
+  $('copy').addEventListener('click', function () {
+    if (!last) return;
+    var t = 'BioAudit report — ' + last.score + '/100 (' + last.grade.label + ')\n\n';
+    t += 'FLAGS\n' + (last.flags.length ? last.flags.map(function (x) { return '- [' + x.sev.toUpperCase() + '] ' + x.title + '\n  ' + x.detail; }).join('\n') : '- none') + '\n\n';
+    t += 'READS WELL\n' + (last.strengths.length ? last.strengths.map(function (x) { return '- ' + x; }).join('\n') : '- n/a') + '\n\n';
+    t += 'Automated screen of reporting quality, not medical advice. Generated at bioaudit.org';
+    var done = function () { $('copied').textContent = 'Copied'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { $('copied').textContent = 'Copy blocked by browser'; });
+    else { $('copied').textContent = 'Copy not supported here'; }
+  });
+  $('print').addEventListener('click', function () { window.print(); });
+
+  /* calculators */
+  function val(id) { var v = $(id).value.trim(); return v === '' ? NaN : parseFloat(v); }
+  function calcHR() {
+    var hr = val('hr'), lo = val('lo'), hi = val('hi'), rp = val('rp'), out = $('hrout');
+    if (isNaN(hr) || isNaN(lo) || isNaN(hi)) { out.innerHTML = ''; return; }
+    var r = E.hrCheck(hr, lo, hi, rp);
+    if (r.error) { out.innerHTML = '<span class="bad">' + r.error + '</span>'; return; }
+    var h = '<div>HR inside its CI: <span class="' + (r.inside ? 'ok' : 'bad') + '">' + (r.inside ? 'yes' : 'NO — impossible for a standard CI') + '</span></div>';
+    h += '<div>Geometric centre of CI: ' + r.geoMid.toFixed(3) + ' (reported HR ' + hr + ')</div>';
+    h += '<div>CI ' + (r.ciSig ? 'excludes' : 'includes') + ' 1, so the result is ' + (r.ciSig ? '' : 'not ') + 'statistically significant at 5%.</div>';
+    h += '<div>p-value implied by the CI: <b>' + E.fmtP(r.p) + '</b> (z = ' + r.z.toFixed(2) + ', normal approximation)</div>';
+    if (r.reportedP != null) h += '<div>Reported p ' + rp + ' agrees on significance: <span class="' + (r.agree ? 'ok' : 'bad') + '">' + (r.agree ? 'yes' : 'NO') + '</span></div>';
+    out.innerHTML = h;
+  }
+  ['hr', 'lo', 'hi', 'rp'].forEach(function (i) { $(i).addEventListener('input', calcHR); });
+  function pct(x) { return (x * 100).toFixed(1) + '%'; }
+  function calcRates() {
+    var a = val('eA'), na = val('nA'), b = val('eB'), nb = val('nB'), out = $('rateout');
+    if ([a, na, b, nb].some(isNaN)) { out.innerHTML = ''; return; }
+    var r = E.rates(a, na, b, nb);
+    if (r.error) { out.innerHTML = '<span class="bad">' + r.error + '</span>'; return; }
+    var h = '<div>Event rate: A ' + pct(r.rA) + ' · B ' + pct(r.rB) + '</div>';
+    h += '<div>Absolute difference (A − B): <b>' + (r.arr * 100).toFixed(1) + ' percentage points</b></div>';
+    h += '<div>Relative change: <b>' + (r.rrr == null ? 'n/a' : (r.rrr * 100).toFixed(1) + '%') + '</b>' + (r.rr == null ? '' : ' (risk ratio ' + r.rr.toFixed(2) + ')') + '</div>';
+    h += '<div>' + (r.nnt == null ? 'No difference between arms.' : 'About <b>' + Math.round(r.nnt) + '</b> patients per one extra (or fewer) event of interest.') + '</div>';
+    h += '<div class="note">Direction depends on what the event is: response is good, death or toxicity is bad.</div>';
+    out.innerHTML = h;
+  }
+  ['eA', 'nA', 'eB', 'nB'].forEach(function (i) { $(i).addEventListener('input', calcRates); });
+  function calcMed() {
+    var a = val('mA'), b = val('mB'), out = $('medout');
+    if (isNaN(a) || isNaN(b) || b <= 0) { out.innerHTML = ''; return; }
+    out.innerHTML = '<div>Difference (A − B): <b>' + (a - b >= 0 ? '+' : '') + (a - b).toFixed(1) + ' months</b></div><div>Ratio: ' + (a / b).toFixed(2) + '×</div><div class="note">Medians ignore what happens after the halfway point. Look at the full survival curve and landmark rates.</div>';
+  }
+  ['mA', 'mB'].forEach(function (i) { $(i).addEventListener('input', calcMed); });
+
+  function calcTr() {
+    var out = $('trout'), cD = val('cD'), cE = val('cE');
+    if (isNaN(cD) || isNaN(cE)) { out.innerHTML = ''; return; }
+    var tA = val('tA'), tS = val('tS');
+    var r = E.transport(cD, cE, val('bD'), val('bE'), val('sD'), isNaN(tA) ? 0.2 : tA, isNaN(tS) ? 0.25 : tS);
+    if (r.error) { out.innerHTML = '<span class="bad">' + r.error + '</span>'; return; }
+    var h = '<div>C-index change: <b>' + (-r.drop >= 0 ? '+' : '') + (-r.drop).toFixed(3) + '</b> (' + (r.relDrop * 100).toFixed(1) + '% relative ' + (r.relDrop >= 0 ? 'decline' : 'gain') + ')</div>';
+    if (r.att !== null) h += '<div>Coefficient attenuation: <b>' + (r.att * 100).toFixed(0) + '%</b></div>';
+    if (r.nshd !== null) h += '<div>Structural distance: <b>' + r.nshd + '</b></div>';
+    h += '<div style="margin-top:8px"><b>' + esc(r.verdict) + '</b></div>';
+    h += '<div class="note">Heuristic reading only. Confirm with confidence intervals, calibration and a direct look at the cohorts.</div>';
+    out.innerHTML = h;
+  }
+  ['cD', 'cE', 'bD', 'bE', 'sD', 'tA', 'tS'].forEach(function (i) { $(i).addEventListener('input', calcTr); });
+
+  /* ---------- cohort audit ---------- */
+  var CO = window.BioAuditCohort, tables = { dev: null, ext: null }, lastC = null;
+  var f3 = function (x) { return isFinite(x) ? x.toFixed(3) : '—'; };
+  var f2 = function (x) { return isFinite(x) ? x.toFixed(2) : '—'; };
+  function readFile(file, key, label) {
+    var rd = new FileReader();
+    rd.onload = function () {
+      var t = CO.parseCSV(rd.result);
+      if (t.header.length < 5 || t.rows.length < 30) { $('cErr').textContent = label + ' cohort file looks too small or is not a delimited table (needs a header, a time column, an event column, several features and at least 30 rows).'; tables[key] = null; }
+      else { $('cErr').textContent = ''; tables[key] = { t: t, name: file.name }; }
+      afterLoad();
+    };
+    rd.onerror = function () { $('cErr').textContent = 'Could not read ' + file.name; };
+    rd.readAsText(file);
+  }
+  function afterLoad() {
+    var a = tables.dev, b = tables.ext;
+    $('fileInfo').textContent = [a ? 'Development: ' + a.name + ' (' + a.t.rows.length + ' rows)' : '', b ? 'External: ' + b.name + ' (' + b.t.rows.length + ' rows)' : ''].filter(Boolean).join(' · ');
+    if (!(a && b)) { $('mapBox').style.display = 'none'; return; }
+    var common = a.t.header.filter(function (h) { return b.t.header.indexOf(h) >= 0; });
+    var g = CO.guessColumns(common);
+    var opts = common.map(function (h) { return '<option value="' + esc(h) + '">' + esc(h) + '</option>'; }).join('');
+    $('selTime').innerHTML = opts; $('selEvent').innerHTML = opts;
+    if (g.time) $('selTime').value = g.time; if (g.event) $('selEvent').value = g.event;
+    if (!g.time || !g.event) $('cErr').textContent = 'Could not auto-detect the time and event columns. Please choose them below.';
+    $('mapBox').style.display = 'block';
+  }
+  $('fDev').addEventListener('change', function (e) { if (e.target.files[0]) readFile(e.target.files[0], 'dev', 'Development'); });
+  $('fExt').addEventListener('change', function (e) { if (e.target.files[0]) readFile(e.target.files[0], 'ext', 'External'); });
+  var demoCache = null;
+  function demo() { if (!demoCache) demoCache = CO.makeDemo(7); return demoCache; }
+  $('demoBtn').addEventListener('click', function () {
+    var d = demo();
+    tables.dev = { t: CO.parseCSV(d.dev), name: 'synthetic_development.csv' };
+    tables.ext = { t: CO.parseCSV(d.ext), name: 'synthetic_external.csv' };
+    $('cErr').textContent = ''; afterLoad();
+    $('runCohort').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  $('demoDl').addEventListener('click', function () {
+    var d = demo();
+    [['synthetic_development.csv', d.dev], ['synthetic_external.csv', d.ext]].forEach(function (x, i) {
+      setTimeout(function () {
+        var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([x[1]], { type: 'text/csv' })); a.download = x[0];
+        document.body.appendChild(a); a.click(); a.remove();
+      }, i * 300);
+    });
+  });
+
+  var STAT = {
+    preserved: ['Generalizability preserved', 'Discrimination and calibration held up in the external cohort.'],
+    partial: ['Partially preserved', 'Some loss of discrimination or calibration in the external cohort.'],
+    degraded: ['Degraded in the external cohort', 'The model lost meaningful discrimination or calibration externally. See the breakdown for why.'],
+    inconclusive: ['Inconclusive', 'The external cohort is too small to support a verdict.']
+  };
+  function setProg(m, f) { $('prog').textContent = m; $('progBar').style.width = Math.round(f * 100) + '%'; }
+  $('runCohort').addEventListener('click', async function () {
+    var btn = $('runCohort'); $('cErr').textContent = '';
+    if (!(tables.dev && tables.ext)) { $('cErr').textContent = 'Load both cohorts first.'; return; }
+    var tc = $('selTime').value, ec = $('selEvent').value;
+    if (tc === ec) { $('cErr').textContent = 'Time and event must be different columns.'; return; }
+    btn.disabled = true; setProg('Preparing data…', 0.02);
+    try {
+      await new Promise(function (r) { setTimeout(r, 20); });
+      var dev = CO.prepare(tables.dev.t, tc, ec), ext = CO.prepare(tables.ext.t, tc, ec);
+      if (dev.error) throw new Error('Development cohort: ' + dev.error);
+      if (ext.error) throw new Error('External cohort: ' + ext.error);
+      if (dev.events < 10) throw new Error('Development cohort has only ' + dev.events + ' events. At least 10 are needed to fit a model.');
+      if (ext.events < 5) throw new Error('External cohort has only ' + ext.events + ' events.');
+      var res = await CO.audit(dev, ext, { K: +$('selK').value, lambda: +$('selL').value }, setProg);
+      if (res.error) throw new Error(res.error);
+      lastC = res; renderCohort(res);
+    } catch (e) { $('cErr').textContent = e.message || String(e); $('cResult').style.display = 'none'; }
+    btn.disabled = false; setProg('', 0);
+  });
+
+  function ladderSVG(rows) {
+    var W = 640, rowH = 34, padL = 190, padR = 20, H = rows.length * rowH + 34, lo = 1, hi = 0;
+    rows.forEach(function (r) { [r.v, r.lo, r.hi].forEach(function (x) { if (isFinite(x)) { lo = Math.min(lo, x); hi = Math.max(hi, x); } }); });
+    lo = Math.max(0.4, Math.floor((lo - 0.03) * 20) / 20); hi = Math.min(1, Math.ceil((hi + 0.03) * 20) / 20);
+    var sx = function (v) { return padL + (v - lo) / (hi - lo) * (W - padL - padR); };
+    var s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="C-index at each validation step">';
+    for (var t = lo; t <= hi + 1e-9; t += 0.05) { s += '<line x1="' + sx(t) + '" x2="' + sx(t) + '" y1="6" y2="' + (H - 24) + '" stroke="var(--line)"/><text class="m" x="' + sx(t) + '" y="' + (H - 8) + '" text-anchor="middle">' + t.toFixed(2) + '</text>'; }
+    if (0.5 >= lo) s += '<line x1="' + sx(0.5) + '" x2="' + sx(0.5) + '" y1="6" y2="' + (H - 24) + '" stroke="var(--muted)" stroke-dasharray="4 3"/>';
+    rows.forEach(function (r, i) {
+      var y = 20 + i * rowH;
+      s += '<text x="' + (padL - 10) + '" y="' + (y + 4) + '" text-anchor="end">' + esc(r.label) + '</text>';
+      if (isFinite(r.lo) && isFinite(r.hi)) s += '<line x1="' + sx(r.lo) + '" x2="' + sx(r.hi) + '" y1="' + y + '" y2="' + y + '" stroke="' + r.color + '" stroke-width="3" stroke-linecap="round" opacity=".55"/>';
+      s += '<circle cx="' + sx(r.v) + '" cy="' + y + '" r="6" fill="' + r.color + '"/><text x="' + (sx(r.v) + 10) + '" y="' + (y - 9) + '" class="m">' + r.v.toFixed(3) + '</text>';
+    });
+    return s + '</svg>';
+  }
+  function waterSVG(c, total) {
+    var items = [['Optimism in development', c.optimism], ['Weaker signal (attenuation)', c.cohort], ['Effects changed', c.relationship], ['Input scale / platform', c.scale]];
+    var W = 640, rowH = 34, padL = 190, padR = 60, H = items.length * rowH + 40;
+    var mx = Math.max(0.02, Math.max.apply(null, items.map(function (i) { return Math.abs(i[1]); })), Math.abs(total));
+    var cx = padL + (W - padL - padR) / 2, half = (W - padL - padR) / 2, sx = function (v) { return cx + v / mx * half; };
+    var s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Breakdown of the performance gap"><line x1="' + cx + '" x2="' + cx + '" y1="4" y2="' + (H - 30) + '" stroke="var(--muted)"/>';
+    items.forEach(function (it, i) {
+      var y = 16 + i * rowH, v = it[1], x1 = sx(Math.min(0, v)), x2 = sx(Math.max(0, v));
+      s += '<text x="' + (padL - 10) + '" y="' + (y + 4) + '" text-anchor="end">' + it[0] + '</text><rect x="' + x1 + '" y="' + (y - 9) + '" width="' + Math.max(2, x2 - x1) + '" height="18" rx="3" fill="' + (v >= 0 ? 'var(--high)' : 'var(--good)') + '"/>';
+      s += '<text class="m" x="' + (v >= 0 ? x2 + 6 : x1 - 6) + '" y="' + (y + 4) + '" text-anchor="' + (v >= 0 ? 'start' : 'end') + '">' + (v >= 0 ? '−' : '+') + Math.abs(v).toFixed(3) + '</text>';
+    });
+    var yT = 16 + items.length * rowH;
+    s += '<text x="' + (padL - 10) + '" y="' + (yT + 4) + '" text-anchor="end" style="font-weight:700">Total gap</text><rect x="' + sx(Math.min(0, total)) + '" y="' + (yT - 9) + '" width="' + Math.max(2, Math.abs(sx(total) - cx)) + '" height="18" rx="3" fill="var(--navy)"/><text x="' + (total >= 0 ? sx(total) + 6 : sx(total) - 6) + '" y="' + (yT + 4) + '" text-anchor="' + (total >= 0 ? 'start' : 'end') + '" style="font-weight:700">' + (total >= 0 ? '−' : '+') + Math.abs(total).toFixed(3) + '</text></svg>';
+    return s;
+  }
+  function renderCohort(r) {
+    var p = r.perf, st = STAT[r.status], cal = r.calibration.slopeDeployed;
+    $('cHero').innerHTML = '<span class="status ' + r.status + '">' + st[0] + '</span><p style="margin:4px 0 0;color:var(--muted);font-size:14px">' + st[1] + (r.whyStatus.length ? ' ' + esc(r.whyStatus.join(' ')) : '') + '</p>' +
+      '<div class="kpis"><div class="kpi"><small>Development, cross-validated</small><b>' + f3(p.devCV.v) + '</b></div><div class="kpi"><small>External, same model</small><b>' + f3(p.extDeployed.v) + '</b></div><div class="kpi"><small>Change</small><b>' + (p.extDeployed.v - p.devCV.v >= 0 ? '+' : '') + f3(p.extDeployed.v - p.devCV.v) + '</b></div><div class="kpi"><small>External calibration slope</small><b>' + f2(cal.beta) + '</b></div></div>';
+    $('cLadder').innerHTML = ladderSVG([
+      { label: 'Development, apparent', v: p.devApparent.v, lo: p.devApparent.lo, hi: p.devApparent.hi, color: 'var(--low)' },
+      { label: 'Development, cross-validated', v: p.devCV.v, lo: p.devCV.lo, hi: p.devCV.hi, color: 'var(--low)' },
+      { label: 'External, refit inside cohort', v: p.extRefitCV.v, lo: p.extRefitCV.lo, hi: p.extRefitCV.hi, color: 'var(--med)' },
+      { label: 'External, inputs re-standardized', v: p.extRestd.v, lo: p.extRestd.lo, hi: p.extRestd.hi, color: 'var(--med)' },
+      { label: 'External, model as developed', v: p.extDeployed.v, lo: p.extDeployed.lo, hi: p.extDeployed.hi, color: 'var(--high)' }
+    ]) + '<div class="legend"><span>Dashed line = 0.5 (chance)</span></div>';
+    $('cWater').innerHTML = waterSVG(r.components, r.total);
+    $('cWhy').innerHTML = '<div class="exp"><b>Optimism</b> The model looks better on the patients it was built on than on new patients from the same cohort (apparent vs cross-validated).</div>' +
+      '<div class="exp"><b>Signal</b> Even a model refit on the external cohort discriminates less well than in development. The true effects are weaker there (attenuation), or the data are noisier or have fewer events. This is about the cohort, not the transferred model.</div>' +
+      '<div class="exp"><b>Effects</b> The development model uses effects that are weaker or different in the external cohort compared with a refit there.</div>' +
+      '<div class="exp"><b>Scale</b> Features measured on different scales or platforms in uneven ways. Re-standardizing each cohort on its own recovers this part. A uniform rescaling of every feature does not change ranking, so it shows up in the calibration slope instead.</div>';
+    $('cFeat').innerHTML = '<table><thead><tr><th>Feature</th><th class="num">Dev coef.</th><th class="num">Ext coef.</th><th class="num">Change</th><th class="num">Shift (SMD)</th></tr></thead><tbody>' +
+      r.features.map(function (x) {
+        var chg = !x.meaningful ? '<span style="color:var(--muted)">small effect</span>' : x.flipped ? '<span class="warnc">sign flipped</span>' : (x.att > 0 ? Math.round(x.att * 100) + '% weaker' : Math.round(-x.att * 100) + '% stronger');
+        return '<tr><td>' + esc(x.name) + '</td><td class="num">' + f2(x.betaDev) + '</td><td class="num">' + f2(x.betaExt) + '</td><td class="num">' + chg + '</td><td class="num' + (Math.abs(x.smd) > 0.5 ? ' warnc' : '') + '">' + f2(x.smd) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+    var g = r.groups, hrT = function (x) { return isFinite(x.hr) ? f2(x.hr) + ' (' + f2(x.lo) + '–' + f2(x.hi) + ')' : '—'; };
+    $('cCal').innerHTML = '<table><thead><tr><th></th><th class="num">Value</th><th>Ideal</th></tr></thead><tbody>' +
+      '<tr><td>Calibration slope, external, model as developed</td><td class="num">' + f2(cal.beta) + '</td><td>1.00</td></tr>' +
+      '<tr><td>Calibration slope, external, re-standardized</td><td class="num">' + f2(r.calibration.slopeRestd.beta) + '</td><td>1.00</td></tr>' +
+      '<tr><td>High vs low risk hazard ratio, development</td><td class="num">' + hrT(g.dev) + '</td><td>Large, stable</td></tr>' +
+      '<tr><td>High vs low risk hazard ratio, external</td><td class="num">' + hrT(g.ext) + '</td><td>Similar to development</td></tr>' +
+      '<tr><td>Share classed high risk (dev median cut)</td><td class="num">' + Math.round(g.dev.share * 100) + '% dev · ' + Math.round(g.ext.share * 100) + '% ext</td><td>Similar</td></tr></tbody></table><p class="note">Slope below 1 means predictions are too extreme; above 1 means too compressed. Risk groups use the development median of the linear predictor.</p>';
+    var s = r.shift, tr = r.transfer;
+    $('cShift').innerHTML = '<div class="exp"><b>' + s.modelShifted + ' of ' + s.modelCount + '</b> model features differ between cohorts by more than 0.5 SD. Across all ' + s.allCount + ' shared features, <b>' + s.allShifted + '</b> do.</div>' +
+      '<div class="exp"><b>' + f2(s.structure) + '</b> mean change in pairwise correlation among model features (structure proxy; below ' + r.thresholds.struct + ' counts as preserved).</div>' +
+      (tr.slope !== null ? '<div class="exp"><b>' + Math.round(tr.slope * 100) + '%</b> of development effect strength recovered in the external cohort (coefficient transfer slope); direction similarity <b>' + f2(tr.cosine) + '</b>.</div>' : '');
+    $('cRecs').innerHTML = r.recommendations.map(function (x) { return '<div class="flag low"><div class="t">' + esc(x.title) + '</div><p>' + esc(x.detail) + '</p></div>'; }).join('');
+    var c = r.cohorts;
+    $('cSum').innerHTML = '<table><thead><tr><th></th><th class="num">Patients</th><th class="num">Events</th><th class="num">Events / feature</th><th class="num">Values imputed</th><th class="num">Columns dropped</th></tr></thead><tbody>' +
+      [['Development', c.dev], ['External', c.ext]].map(function (x) { return '<tr><td>' + x[0] + '</td><td class="num">' + x[1].n + '</td><td class="num">' + x[1].events + '</td><td class="num">' + x[1].epv.toFixed(1) + '</td><td class="num">' + x[1].missing + '</td><td class="num">' + x[1].dropped + '</td></tr>'; }).join('') + '</tbody></table>' +
+      '<p class="note">' + r.settings.commonFeatures + ' shared numeric features. ' + r.settings.K + ' selected by univariate Cox screening in the development cohort only, so the external cohort never influences selection. Missing values (columns with at least 90% present) were filled with the median.' + ((c.dev.capped || c.ext.capped) ? ' Very wide files were capped to the 5,000 highest-variance features.' : '') + '</p>';
+    $('cResult').style.display = 'block'; $('cCopied').textContent = '';
+    $('cHero').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  $('cCopy').addEventListener('click', function () {
+    if (!lastC) return; var r = lastC, p = r.perf, c = r.components;
+    var t = 'BioAudit cohort audit — ' + STAT[r.status][0] + '\n\n' +
+      'C-index: development apparent ' + f3(p.devApparent.v) + ', cross-validated ' + f3(p.devCV.v) + '; external (model as developed) ' + f3(p.extDeployed.v) + ' [' + f3(p.extDeployed.lo) + ', ' + f3(p.extDeployed.hi) + ']; external refit ' + f3(p.extRefitCV.v) + '; external re-standardized ' + f3(p.extRestd.v) + '.\n' +
+      'Calibration slope (external): ' + f2(r.calibration.slopeDeployed.beta) + '\n' +
+      'Gap breakdown: optimism ' + f3(c.optimism) + ', signal ' + f3(c.cohort) + ', effects ' + f3(c.relationship) + ', scale ' + f3(c.scale) + ' (total ' + f3(r.total) + ')\n\n' +
+      'NEXT STEPS\n' + r.recommendations.map(function (x) { return '- ' + x.title + ': ' + x.detail; }).join('\n') + '\n\nScreening analysis, not a validated clinical tool. Generated at bioaudit.org';
+    var done = function () { $('cCopied').textContent = 'Copied'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { $('cCopied').textContent = 'Copy blocked by browser'; }); else $('cCopied').textContent = 'Copy not supported here';
+  });
+  $('cPrint').addEventListener('click', function () { window.print(); });
+
+  /* checklist */
+  var CL = [
+    ['Design', ['Prospectively registered, with the primary endpoint prespecified', 'Randomized with an appropriate comparator (current standard of care)', 'Blinded, or blinded independent central review for imaging endpoints', 'Sample size justified with stated assumptions']],
+    ['Endpoints and analysis', ['Primary endpoint matters to patients (OS, quality of life) or is a validated surrogate for this setting', 'Primary analysis is intention-to-treat', 'Multiplicity controlled for secondary endpoints', 'Crossover and later therapies described and balanced', 'Censoring rules described and similar between arms', 'Subgroups prespecified, with interaction tests']],
+    ['Reporting', ['Hazard ratio with CI and absolute measures (medians, landmark rates or risk difference)', 'Grade ≥3 adverse events, discontinuations and deaths reported by arm', 'Quality of life or patient-reported outcomes reported', 'Conclusions match the prespecified primary result', 'Protocol and statistical analysis plan accessible', 'Funding and conflicts of interest disclosed']]
+  ];
+  var ans = {};
+  function renderCL() {
+    var h = '', k = 0;
+    CL.forEach(function (g) {
+      h += '<div class="grp"><h3>' + g[0] + '</h3>';
+      g[1].forEach(function (q) {
+        var id = 'q' + (k++), a = ans[id];
+        h += '<div class="item"><span>' + esc(q) + '</span><div class="seg" role="group" aria-label="' + esc(q) + '">' +
+          [['y', 'Yes'], ['n', 'No'], ['u', 'Unsure']].map(function (o) { return '<button type="button" class="' + o[0] + (a === o[0] ? ' on' : '') + '" data-id="' + id + '" data-v="' + o[0] + '" aria-pressed="' + (a === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
+      });
+      h += '</div>';
+    });
+    $('cl').innerHTML = h;
+    var y = 0, n = 0, u = 0, total = k;
+    Object.keys(ans).forEach(function (i) { if (ans[i] === 'y') y++; else if (ans[i] === 'n') n++; else u++; });
+    $('clscore').textContent = (y + n) ? Math.round(100 * y / (y + n)) + '% of answered items met' : '—';
+    $('clnote').textContent = (y + n) ? y + ' yes · ' + n + ' no · ' + u + ' unsure · ' + (total - y - n - u) + ' unanswered' : 'Answer items to see a score';
+  }
+  $('cl').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-id]'); if (!b) return;
+    if (ans[b.dataset.id] === b.dataset.v) delete ans[b.dataset.id]; else ans[b.dataset.id] = b.dataset.v;
+    renderCL();
+  });
+  $('clreset').addEventListener('click', function () { ans = {}; renderCL(); });
+  renderCL();
+})();
+</script>
+</body>
+</html>

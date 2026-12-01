@@ -44,9 +44,9 @@ st.markdown(
 
 @st.cache_data(show_spinner=False)
 def build_page() -> str:
-    """Inline the three scripts into index.html so it works as one self-contained page."""
+    """Inline the scripts into index.html so it works as one self-contained page."""
     html = (HERE / "index.html").read_text(encoding="utf-8")
-    for name in ("engine.js", "samples.js", "cohort.js"):
+    for name in ("engine.js", "samples.js", "causal.js", "cohort.js"):
         tag = f'<script src="{name}"></script>'
         if tag not in html:
             raise RuntimeError(f"index.html is missing {tag}")

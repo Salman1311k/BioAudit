@@ -11,68 +11,206 @@ st.set_page_config(
 )
 
 # -----------------------------------------------------------------------------
-# MOBILE-FIRST STYLING
+# MOBILE-FIRST CLINICAL UI & SUBTLE GAMIFICATION STYLING
 # -----------------------------------------------------------------------------
 st.markdown(
     """
     <style>
     .block-container {
-        padding-top: 1.2rem;
+        padding-top: 1.1rem;
         padding-bottom: 3rem;
-        max-width: 720px;
+        max-width: 740px;
+    }
+    .app-header {
+        background: linear-gradient(135deg, #0F766E 0%, #115E59 100%);
+        color: #FFFFFF;
+        padding: 1rem 1.15rem;
+        border-radius: 12px;
+        margin-bottom: 0.75rem;
+        box-shadow: 0 2px 8px rgba(15, 118, 110, 0.16);
+    }
+    .app-header-title {
+        font-size: 1.45rem;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        margin: 0;
+        line-height: 1.2;
+    }
+    .app-header-sub {
+        font-size: 0.86rem;
+        color: #CCFBF1;
+        margin-top: 0.25rem;
     }
     .disclaimer-banner {
-        background-color: #FFF8E7;
+        background-color: #FFFBEB;
+        border: 1px solid #FDE68A;
         border-left: 4px solid #D97706;
-        padding: 0.75rem 1rem;
-        border-radius: 6px;
-        font-size: 0.88rem;
+        padding: 0.7rem 0.95rem;
+        border-radius: 8px;
+        font-size: 0.85rem;
         color: #78350F;
-        margin-bottom: 1rem;
+        margin-bottom: 0.85rem;
+        line-height: 1.4;
     }
-    .vignette-card {
+    .hud-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.45rem;
+        margin-bottom: 0.75rem;
+    }
+    @media (max-width: 540px) {
+        .hud-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    .hud-card {
         background-color: #F8FAFC;
         border: 1px solid #E2E8F0;
+        border-radius: 9px;
+        padding: 0.55rem 0.7rem;
+        text-align: center;
+    }
+    .hud-label {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #64748B;
+        font-weight: 700;
+    }
+    .hud-val {
+        font-size: 0.98rem;
+        font-weight: 800;
+        color: #0F172A;
+        margin-top: 0.1rem;
+    }
+    .case-meta-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin-top: 0.35rem;
+        margin-bottom: 0.85rem;
+    }
+    .pill {
+        display: inline-block;
+        padding: 0.22rem 0.6rem;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 700;
+    }
+    .pill-teal { background-color: #CCFBF1; color: #115E59; }
+    .pill-blue { background-color: #DBEAFE; color: #1E40AF; }
+    .pill-amber { background-color: #FEF3C7; color: #92400E; }
+    .pill-emerald { background-color: #D1FAE5; color: #065F46; }
+    .vignette-card {
+        background-color: #F8FAFC;
+        border: 1px solid #CBD5E1;
         border-left: 4px solid #0F766E;
-        padding: 0.9rem 1rem;
-        border-radius: 8px;
+        padding: 0.95rem 1.05rem;
+        border-radius: 9px;
         margin-bottom: 1rem;
-        font-size: 0.95rem;
+        font-size: 0.93rem;
+        line-height: 1.5;
+        color: #1E293B;
+    }
+    .vignette-title {
+        font-weight: 800;
+        color: #0F766E;
+        font-size: 0.96rem;
+        margin-bottom: 0.4rem;
+    }
+    .rationale-box {
+        background-color: #EFF6FF;
+        border: 1px solid #BFDBFE;
+        border-left: 4px solid #1D4ED8;
+        padding: 0.8rem 0.95rem;
+        border-radius: 8px;
+        margin-top: 0.6rem;
+        margin-bottom: 0.6rem;
+        font-size: 0.9rem;
+        color: #1E3A8A;
+        line-height: 1.45;
     }
     .guideline-card {
         background-color: #F0FDF4;
         border: 1px solid #BBF7D0;
         border-left: 4px solid #15803D;
-        padding: 0.85rem 1rem;
+        padding: 0.8rem 0.95rem;
         border-radius: 8px;
-        margin-top: 0.75rem;
+        margin-top: 0.5rem;
         margin-bottom: 0.75rem;
-        font-size: 0.9rem;
+        font-size: 0.88rem;
+        color: #14532D;
+        line-height: 1.45;
     }
     .mdt-box {
         background-color: #FFFFFF;
-        border: 1px solid #E5E7EB;
-        border-left: 4px solid #2563EB;
-        padding: 0.75rem 0.95rem;
-        border-radius: 6px;
-        margin-bottom: 0.6rem;
-        font-size: 0.9rem;
+        border: 1px solid #E2E8F0;
+        padding: 0.72rem 0.9rem;
+        border-radius: 8px;
+        margin-bottom: 0.5rem;
+        font-size: 0.89rem;
+        line-height: 1.42;
+        color: #1E293B;
     }
+    .mdt-med { border-left: 4px solid #0284C7; }
+    .mdt-surg { border-left: 4px solid #DC2626; }
+    .mdt-rad { border-left: 4px solid #7C3AED; }
+    .mdt-path { border-left: 4px solid #D97706; }
+    .mdt-pall { border-left: 4px solid #059669; }
     .mdt-role {
-        font-weight: 700;
-        color: #1E3A8A;
+        font-weight: 800;
+        font-size: 0.84rem;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
         margin-bottom: 0.2rem;
     }
+    .role-med { color: #0369A1; }
+    .role-surg { color: #B91C1C; }
+    .role-rad { color: #6D28D9; }
+    .role-path { color: #B45309; }
+    .role-pall { color: #047857; }
+    .consensus-box {
+        background-color: #F1F5F9;
+        border: 1px solid #CBD5E1;
+        border-radius: 8px;
+        padding: 0.7rem 0.9rem;
+        margin-top: 0.55rem;
+        font-size: 0.88rem;
+        color: #0F172A;
+    }
+    .badge-chip {
+        display: inline-block;
+        padding: 0.32rem 0.65rem;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        margin: 0.2rem 0.25rem 0.2rem 0;
+    }
+    .badge-unlocked {
+        background-color: #ECFDF5;
+        border: 1px solid #6EE7B7;
+        color: #065F46;
+    }
+    .badge-locked {
+        background-color: #F8FAFC;
+        border: 1px dashed #CBD5E1;
+        color: #94A3B8;
+    }
     div[data-testid="stRadio"] > label {
-        font-weight: 600;
-        font-size: 0.96rem;
+        font-weight: 700;
+        font-size: 0.95rem;
     }
     div[data-testid="stRadio"] div[role="radiogroup"] label {
-        padding: 0.45rem 0.6rem;
+        padding: 0.5rem 0.65rem;
         border: 1px solid #E2E8F0;
-        border-radius: 6px;
-        margin-bottom: 0.35rem;
+        border-radius: 8px;
+        margin-bottom: 0.38rem;
         background-color: #FFFFFF;
+        transition: border-color 0.15s ease;
+    }
+    div[data-testid="stRadio"] div[role="radiogroup"] label:hover {
+        border-color: #0F766E;
+        background-color: #F0FDFA;
     }
     </style>
     """,
@@ -85,22 +223,26 @@ st.markdown(
 CASES = {
     "case_breast_01": {
         "short_label": "Case 1: Locally Advanced HER2+ Breast Cancer",
+        "code": "BREAST-HER2",
         "title": "Case 1: Locally Advanced HER2-Positive Breast Cancer",
         "subtitle": "Multidisciplinary curative-intent planning & resource-stratified systemic therapy",
+        "stage_tag": "cT2 cN1 M0 • Stage IIB",
+        "setting_tag": "Curative • Neoadjuvant MDT",
+        "est_time": "~6 min",
         "author": "Muhammad Salman (Final-Year MBBS)",
         "peer_checker": "Pending second-student verification",
         "specialist_review": "Not yet reviewed by a specialist",
         "changelog": [
-            "v1.0.0: Initial case build anchored to ESMO Early Breast Cancer CPG (2024), AJCC 8th Edition, WHO Model List of Essential Medicines (23rd List, 2023), and NCCN Framework for Resource Stratification."
+            "v2.0.0: Added MDT consensus synthesis, first-try concordance scoring, and anonymous pilot summary receipt.",
+            "v1.0.0: Initial case build anchored to ESMO Early Breast Cancer CPG (2024), AJCC 8th Edition, WHO Model List of Essential Medicines (23rd List, 2023), and NCCN Framework for Resource Stratification.",
         ],
-        "patient_banner": (
-            "**Fictional Patient Vignette — Mrs. S.K., 46-year-old premenopausal woman (Peshawar)**\n\n"
+        "patient_title": "Fictional Patient Vignette — Mrs. S.K., 46-year-old premenopausal woman (Peshawar)",
+        "patient_body": (
             "Presents to the surgical outpatient clinic with a painless, enlarging lump in the upper outer "
-            "quadrant of the right breast noticed 4 months ago. On examination, there is a firm, mobile 3.8 cm "
-            "right breast mass without skin ulceration or peau d'orange, and a single mobile 1.5 cm ipsilateral "
+            "quadrant of the right breast noticed 4 months ago. On examination, there is a firm, mobile <strong>3.8 cm</strong> "
+            "right breast mass without skin ulceration or peau d'orange, and a single mobile <strong>1.5 cm</strong> ipsilateral "
             "right axillary lymph node. Contralateral breast and supraclavicular fossae are clinically unremarkable. "
-            "ECOG Performance Status: 0. No family history of breast or ovarian cancer. Basic blood counts, liver "
-            "function tests, and serum creatinine are within normal limits."
+            "<br><strong>Baseline Status:</strong> ECOG PS 0 • No family history of breast/ovarian cancer • CBC, LFTs, and serum creatinine normal."
         ),
         "quiz": [
             {
@@ -217,12 +359,13 @@ CASES = {
                     "url": "https://doi.org/10.1016/j.annonc.2023.11.016",
                 },
                 "mdt": [
-                    ("Pathology", "Core tissue architecture is essential. FNA cannot reliably distinguish in situ from invasive carcinoma or validate HER2 status. We will report ER/PR percentage, HER2 score (0, 1+, 2+ with ISH, or 3+), and Ki-67."),
-                    ("Surgical Oncology", "Please place a radiopaque clip in the primary tumour—and ideally the biopsied node—at the time of biopsy. If she responds dramatically to neoadjuvant therapy, the surgeon needs that clip to localize the tumour bed."),
-                    ("Medical Oncology", "Upfront receptor results dictate whether she gets neoadjuvant systemic therapy first. Operating before knowing HER2 status risks losing the chance to tailor post-neoadjuvant therapy."),
-                    ("Radiation Oncology", "Accurate baseline nodal pathology before any systemic therapy is critical so we can plan regional nodal radiotherapy volumes accurately."),
-                    ("Palliative & Supportive Care", "Waiting for biopsy results causes intense anxiety. Clear communication of the diagnostic timeline helps prevent patients from abandoning care or seeking unverified remedies."),
+                    ("med", "Medical Oncology", "Upfront receptor results dictate whether she gets neoadjuvant systemic therapy first. Operating before knowing HER2 status risks losing the chance to tailor post-neoadjuvant therapy."),
+                    ("surg", "Surgical Oncology", "Please place a radiopaque clip in the primary tumour—and ideally the biopsied node—at the time of biopsy. If she responds dramatically to neoadjuvant therapy, the surgeon needs that clip to localize the tumour bed."),
+                    ("rad", "Radiation Oncology", "Accurate baseline nodal pathology before any systemic therapy is critical so we can plan regional nodal radiotherapy volumes accurately."),
+                    ("path", "Pathology", "Core tissue architecture is essential. FNA cannot reliably distinguish in situ from invasive carcinoma or validate HER2 status. We will report ER/PR percentage, HER2 score (0, 1+, 2+ with ISH, or 3+), and Ki-67."),
+                    ("pall", "Palliative & Supportive Care", "Waiting for biopsy results causes intense anxiety. Clear communication of the diagnostic timeline helps prevent patients from abandoning care or seeking unverified remedies."),
                 ],
+                "consensus": "Core needle biopsy + US-guided axillary node biopsy with marker clip placement performed prior to any surgery or systemic therapy.",
             },
             {
                 "step_num": 2,
@@ -258,12 +401,13 @@ CASES = {
                     "url": "https://doi.org/10.1016/j.annonc.2023.11.016",
                 },
                 "mdt": [
-                    ("Medical Oncology", "Both anthracyclines and trastuzumab carry cardiotoxicity risks. We cannot start HER2-directed therapy without a documented baseline LVEF and a schedule for 3-monthly cardiac monitoring."),
-                    ("Radiation Oncology", "Documenting cT2 cN1 M0 in the MDT note ensures that even if chemotherapy clears the nodes completely, our post-operative radiotherapy plan accounts for her initial nodal burden."),
-                    ("Surgical Oncology", "Confirming M0 status keeps her on a curative-intent pathway and allows us to counsel her on breast-conserving surgery versus mastectomy after downstaging."),
-                    ("Pathology", "With ER-negative, PR-negative, HER2 3+ biology, her AJCC 8th Edition Prognostic Stage differs from her Anatomic Stage IIB—highlighting why biomarker integration matters."),
-                    ("Palliative & Supportive Care", "At age 46 (premenopausal), we should counsel her early about chemotherapy-induced ovarian suppression/amenorrhea, hot flashes, and baseline symptom control."),
+                    ("med", "Medical Oncology", "Both anthracyclines and trastuzumab carry cardiotoxicity risks. We cannot start HER2-directed therapy without a documented baseline LVEF and a schedule for 3-monthly cardiac monitoring."),
+                    ("surg", "Surgical Oncology", "Confirming M0 status keeps her on a curative-intent pathway and allows us to counsel her on breast-conserving surgery versus mastectomy after downstaging."),
+                    ("rad", "Radiation Oncology", "Documenting cT2 cN1 M0 in the MDT note ensures that even if chemotherapy clears the nodes completely, our post-operative radiotherapy plan accounts for her initial nodal burden."),
+                    ("path", "Pathology", "With ER-negative, PR-negative, HER2 3+ biology, her AJCC 8th Edition Prognostic Stage differs from her Anatomic Stage IIB—highlighting why biomarker integration matters."),
+                    ("pall", "Palliative & Supportive Care", "At age 46 (premenopausal), we should counsel her early about chemotherapy-induced ovarian suppression/amenorrhea, hot flashes, and baseline symptom control."),
                 ],
+                "consensus": "Staged as cT2 cN1 (Stage IIB); systemic staging (CT chest/abdomen + bone imaging) and baseline echocardiogram (LVEF) ordered before therapy.",
             },
             {
                 "step_num": 3,
@@ -299,12 +443,13 @@ CASES = {
                     "url": "https://doi.org/10.1016/j.annonc.2023.11.016",
                 },
                 "mdt": [
-                    ("Surgical Oncology", "Patients naturally want the lump removed right away, so I explain that shrinking a 3.8 cm HER2+ tumour first often turns a mastectomy into breast-conserving surgery and may spare her a full axillary dissection if the clipped node converts to negative."),
-                    ("Medical Oncology", "Neoadjuvant anti-HER2 therapy achieves high pathological complete response (pCR) rates in ER-negative/HER2+ tumours, which strongly correlates with event-free and overall survival."),
-                    ("Radiation Oncology", "If she undergoes breast-conserving surgery, whole-breast irradiation plus regional nodal irradiation is indicated; if mastectomy is performed, post-mastectomy radiotherapy (PMRT) is strongly considered given baseline cN1 status. Hypofractionation (e.g., 40 Gy in 15 fractions) reduces travel burden."),
-                    ("Pathology", "After neoadjuvant therapy, we carefully examine the clipped tumour bed and marked lymph node to determine Residual Cancer Burden (RCB) and whether true pCR (ypT0/is ypN0) was achieved."),
-                    ("Palliative & Supportive Care", "Early antiemetic prophylaxis (5-HT3 antagonist + NK1 antagonist + dexamethasone for anthracycline-cyclophosphamide) and clear red-flag education for febrile neutropenia keep her safely on schedule."),
+                    ("med", "Medical Oncology", "Neoadjuvant anti-HER2 therapy achieves high pathological complete response (pCR) rates in ER-negative/HER2+ tumours, which strongly correlates with event-free and overall survival."),
+                    ("surg", "Surgical Oncology", "Patients naturally want the lump removed right away, so I explain that shrinking a 3.8 cm HER2+ tumour first often turns a mastectomy into breast-conserving surgery and may spare her a full axillary dissection if the clipped node converts to negative."),
+                    ("rad", "Radiation Oncology", "If she undergoes breast-conserving surgery, whole-breast irradiation plus regional nodal irradiation is indicated; if mastectomy is performed, post-mastectomy radiotherapy (PMRT) is strongly considered given baseline cN1 status. Hypofractionation (e.g., 40 Gy in 15 fractions) reduces travel burden."),
+                    ("path", "Pathology", "After neoadjuvant therapy, we carefully examine the clipped tumour bed and marked lymph node to determine Residual Cancer Burden (RCB) and whether true pCR (ypT0/is ypN0) was achieved."),
+                    ("pall", "Palliative & Supportive Care", "Early antiemetic prophylaxis (5-HT3 antagonist + NK1 antagonist + dexamethasone for anthracycline-cyclophosphamide) and clear red-flag education for febrile neutropenia keep her safely on schedule."),
                 ],
+                "consensus": "Curative neoadjuvant chemotherapy + anti-HER2 therapy prioritized over upfront surgery, followed by response-adapted surgery, radiotherapy, and 12 months total anti-HER2 therapy.",
             },
             {
                 "step_num": 4,
@@ -342,33 +487,39 @@ CASES = {
                     "url": "https://www.who.int/publications/i/item/WHO-MHP-HPS-EML-2023.02",
                 },
                 "mdt": [
-                    ("Medical Oncology", "Biosimilar trastuzumab has equivalent efficacy and safety to the originator molecule at a fraction of the cost. Never compromise backbone chemotherapy dose intensity to pay for marginal add-on drugs."),
-                    ("Palliative & Supportive Care", "Financial toxicity is a major driver of treatment abandonment in South Asia. Connecting the family with hospital welfare/zakat funds and public cancer support programs at cycle 1 prevents mid-course dropout."),
-                    ("Surgical Oncology", "With standard anthracycline–taxane plus trastuzumab, her likelihood of substantial tumour shrinkage remains high, keeping breast-conserving surgery or clean-margin mastectomy very achievable."),
-                    ("Radiation Oncology", "Hypofractionated radiotherapy (15–16 fractions instead of 25) is both guideline-concordant and substantially lowers travel and lodging expenses for out-of-town families."),
-                    ("Pathology", "Even when T-DM1 is financially out of reach, reporting pathological complete response (pCR) remains valuable for accurate prognostic counseling and follow-up intensity."),
+                    ("med", "Medical Oncology", "Biosimilar trastuzumab has equivalent efficacy and safety to the originator molecule at a fraction of the cost. Never compromise backbone chemotherapy dose intensity to pay for marginal add-on drugs."),
+                    ("surg", "Surgical Oncology", "With standard anthracycline–taxane plus trastuzumab, her likelihood of substantial tumour shrinkage remains high, keeping breast-conserving surgery or clean-margin mastectomy very achievable."),
+                    ("rad", "Radiation Oncology", "Hypofractionated radiotherapy (15–16 fractions instead of 25) is both guideline-concordant and substantially lowers travel and lodging expenses for out-of-town families."),
+                    ("path", "Pathology", "Even when T-DM1 is financially out of reach, reporting pathological complete response (pCR) remains valuable for accurate prognostic counseling and follow-up intensity."),
+                    ("pall", "Palliative & Supportive Care", "Financial toxicity is a major driver of treatment abandonment in South Asia. Connecting the family with hospital welfare/zakat funds and public cancer support programs at cycle 1 prevents mid-course dropout."),
                 ],
+                "consensus": "Full-dose anthracycline–taxane backbone + 1 year WHO-listed biosimilar trastuzumab, paired with hypofractionated RT and hospital welfare navigation.",
             },
         ],
     },
     "case_oral_02": {
         "short_label": "Case 2: Oral Cavity Squamous Cell Carcinoma",
+        "code": "ORAL-SCC",
         "title": "Case 2: Locally Advanced Oral Cavity Squamous Cell Carcinoma",
         "subtitle": "Smokeless-tobacco (naswar) buccal mucosa carcinoma: primary surgery vs. adjuvant chemoradiation",
+        "stage_tag": "cT3 cN1 M0 • Stage III",
+        "setting_tag": "Curative • Primary Surgery + PORT",
+        "est_time": "~6 min",
         "author": "Muhammad Salman (Final-Year MBBS)",
         "peer_checker": "Pending second-student verification",
         "specialist_review": "Not yet reviewed by a specialist",
         "changelog": [
-            "v1.0.0: Initial case build anchored to ESMO Head & Neck Squamous Cell Carcinoma CPG (2020), AJCC 8th Edition, WHO Model List of Essential Medicines (23rd List, 2023), and NCCN Framework for Resource Stratification."
+            "v2.0.0: Added MDT consensus synthesis, first-try concordance scoring, and anonymous pilot summary receipt.",
+            "v1.0.0: Initial case build anchored to ESMO Head & Neck Squamous Cell Carcinoma CPG (2020), AJCC 8th Edition, WHO Model List of Essential Medicines (23rd List, 2023), and NCCN Framework for Resource Stratification.",
         ],
-        "patient_banner": (
-            "**Fictional Patient Vignette — Mr. A.R., 54-year-old man (Charsadda / Peshawar)**\n\n"
+        "patient_title": "Fictional Patient Vignette — Mr. A.R., 54-year-old man (Charsadda / Peshawar)",
+        "patient_body": (
             "Presents with a painful, non-healing ulceroproliferative lesion on the right buccal mucosa for 5 months, "
-            "progressive difficulty opening his mouth (interincisal distance 2.4 cm), and a firm 2.0 cm lump in the "
-            "right upper neck. He has used smokeless tobacco (naswar) tucked in the right gingivobuccal sulcus for "
-            "25 years. On examination, there is an indurated 3.4 cm right buccal mucosal ulcer abutting the lower "
+            "progressive trismus (interincisal distance <strong>2.4 cm</strong>), and a firm <strong>2.0 cm</strong> lump in the "
+            "right upper neck. He has used smokeless tobacco (<em>naswar</em>) tucked in the right gingivobuccal sulcus for "
+            "25 years. On examination, there is an indurated <strong>3.4 cm</strong> right buccal mucosal ulcer abutting the lower "
             "gingiva without external skin fistula, and a single mobile 2.0 cm right level Ib cervical lymph node. "
-            "ECOG Performance Status: 1."
+            "<br><strong>Baseline Status:</strong> ECOG PS 1 • 5 kg weight loss over 2 months • Sharp carious lower right molars."
         ),
         "quiz": [
             {
@@ -484,12 +635,13 @@ CASES = {
                     "url": "https://doi.org/10.1016/j.annonc.2020.07.011",
                 },
                 "mdt": [
-                    ("Surgical Oncology", "Never perform an open biopsy of a metastatic neck node—it seeds tissue planes and complicates neck dissection. Ultrasound-guided FNA plus intraoral incisional biopsy gives us everything cleanly."),
-                    ("Pathology", "We will confirm squamous cell carcinoma, grade, and note perineural or lymphovascular invasion in the biopsy, though full depth of invasion (DOI) requires the resected specimen."),
-                    ("Radiation Oncology", "If he needs post-operative radiotherapy, carious molars inside the radiation field dramatically raise the risk of osteoradionecrosis. Dental clearance before treatment prevents severe late morbidity."),
-                    ("Palliative & Supportive Care", "He has already lost 5 kg and has mucosal pain. Starting multimodal analgesia, tobacco/naswar cessation counseling, and high-protein liquid nutrition right away improves surgical healing."),
-                    ("Medical Oncology", "Baseline renal function (creatinine clearance), audiometry, and nutritional status should be documented early in case high-risk pathology requires adjuvant cisplatin."),
+                    ("med", "Medical Oncology", "Baseline renal function (creatinine clearance), audiometry, and nutritional status should be documented early in case high-risk pathology requires adjuvant cisplatin."),
+                    ("surg", "Surgical Oncology", "Never perform an open biopsy of a metastatic neck node—it seeds tissue planes and complicates neck dissection. Ultrasound-guided FNA plus intraoral incisional biopsy gives us everything cleanly."),
+                    ("rad", "Radiation Oncology", "If he needs post-operative radiotherapy, carious molars inside the radiation field dramatically raise the risk of osteoradionecrosis. Dental clearance before treatment prevents severe late morbidity."),
+                    ("path", "Pathology", "We will confirm squamous cell carcinoma, grade, and note perineural or lymphovascular invasion in the biopsy, though full depth of invasion (DOI) requires the resected specimen."),
+                    ("pall", "Palliative & Supportive Care", "He has already lost 5 kg and has mucosal pain. Starting multimodal analgesia, tobacco/naswar cessation counseling, and high-protein liquid nutrition right away improves surgical healing."),
                 ],
+                "consensus": "Intraoral incisional biopsy + US-guided neck FNA (no open neck biopsy), paired with pre-RT dental clearance and nutritional rehabilitation.",
             },
             {
                 "step_num": 2,
@@ -524,12 +676,13 @@ CASES = {
                     "url": "https://doi.org/10.1016/j.annonc.2020.07.011",
                 },
                 "mdt": [
-                    ("Surgical Oncology", "Because there is no gross cortical bone destruction on CT, a marginal mandibulectomy (preserving mandibular continuity) rather than a full segmental resection may achieve clear deep margins."),
-                    ("Radiation Oncology", "Clear baseline imaging of both the primary site and neck levels I–V defines our post-operative target volumes and helps distinguish reactive from pathological nodes."),
-                    ("Pathology", "AJCC 8th Edition made depth of invasion (DOI) a core T-stage determinant in oral cavity cancer because deeper invasion strongly predicts occult nodal metastasis."),
-                    ("Medical Oncology", "Confirming M0 status on chest CT places him firmly in a curative-intent locoregional treatment pathway."),
-                    ("Palliative & Supportive Care", "Trismus (2.4 cm) affects both nutrition and airway assessment; early jaw-stretching exercises and speech/swallow baseline planning should be integrated into his surgical care."),
+                    ("med", "Medical Oncology", "Confirming M0 status on chest CT places him firmly in a curative-intent locoregional treatment pathway."),
+                    ("surg", "Surgical Oncology", "Because there is no gross cortical bone destruction on CT, a marginal mandibulectomy (preserving mandibular continuity) rather than a full segmental resection may achieve clear deep margins."),
+                    ("rad", "Radiation Oncology", "Clear baseline imaging of both the primary site and neck levels I–V defines our post-operative target volumes and helps distinguish reactive from pathological nodes."),
+                    ("path", "Pathology", "AJCC 8th Edition made depth of invasion (DOI) a core T-stage determinant in oral cavity cancer because deeper invasion strongly predicts occult nodal metastasis."),
+                    ("pall", "Palliative & Supportive Care", "Trismus (2.4 cm) affects both nutrition and airway assessment; early jaw-stretching exercises and speech/swallow baseline planning should be integrated into his surgical care."),
                 ],
+                "consensus": "Staged as cT3 cN1 M0 (Stage III) due to DOI >10 mm; resectable via composite excision + marginal mandibulectomy + ipsilateral neck dissection.",
             },
             {
                 "step_num": 3,
@@ -565,12 +718,13 @@ CASES = {
                     "url": "https://doi.org/10.1016/j.annonc.2020.07.011",
                 },
                 "mdt": [
-                    ("Radiation Oncology", "With pT3, close margins, and focal ENE, post-operative radiotherapy to 60–66 Gy must start within 6 weeks of surgery. Delays beyond 6–7 weeks erode locoregional control."),
-                    ("Medical Oncology", "Extranodal extension is a clear Category 1 trigger for concurrent cisplatin radiosensitization, provided his creatinine clearance (>=60 mL/min for high-dose or weekly regimens) and hearing permit."),
-                    ("Surgical Oncology", "Early post-operative flap check and timely suture removal keep wound healing on track so we do not delay the start of adjuvant chemoradiation."),
-                    ("Pathology", "Reporting exact margin distance in millimeters (3 mm) and presence/extent of extranodal extension directly drives the decision to escalate from radiotherapy alone to chemoradiotherapy."),
-                    ("Palliative & Supportive Care", "Adjuvant head-and-neck chemoradiation causes predictable mucositis, xerostomia, and odynophagia. Prophylactic oral care, salt-soda rinses, and stepwise pain control prevent unplanned treatment breaks."),
+                    ("med", "Medical Oncology", "Extranodal extension is a clear Category 1 trigger for concurrent cisplatin radiosensitization, provided his creatinine clearance (>=60 mL/min for high-dose or weekly regimens) and hearing permit."),
+                    ("surg", "Surgical Oncology", "Early post-operative flap check and timely suture removal keep wound healing on track so we do not delay the start of adjuvant chemoradiation."),
+                    ("rad", "Radiation Oncology", "With pT3, close margins, and focal ENE, post-operative radiotherapy to 60–66 Gy must start within 6 weeks of surgery. Delays beyond 6–7 weeks erode locoregional control."),
+                    ("path", "Pathology", "Reporting exact margin distance in millimeters (3 mm) and presence/extent of extranodal extension directly drives the decision to escalate from radiotherapy alone to chemoradiotherapy."),
+                    ("pall", "Palliative & Supportive Care", "Adjuvant head-and-neck chemoradiation causes predictable mucositis, xerostomia, and odynophagia. Prophylactic oral care, salt-soda rinses, and stepwise pain control prevent unplanned treatment breaks."),
                 ],
+                "consensus": "High-risk pathology (ENE + close 3 mm margin) triggers post-operative radiotherapy + concurrent cisplatin starting within 6 weeks of surgery.",
             },
             {
                 "step_num": 4,
@@ -606,32 +760,37 @@ CASES = {
                     "url": "https://www.who.int/publications/i/item/WHO-MHP-HPS-EML-2023.02",
                 },
                 "mdt": [
-                    ("Radiation Oncology", "Every unplanned week of radiotherapy interruption reduces locoregional control in oral cavity SCC. Securing a free hospital-affiliated hostel bed for 6 weeks is as important to cure as the radiation beam itself."),
-                    ("Medical Oncology", "Generic cisplatin plus standard dexamethasone and 5-HT3 antagonist antiemetics delivers full guideline-concordant radiosensitization at minimal drug cost."),
-                    ("Palliative & Supportive Care", "Our nutritionist can train his family to prepare clean, high-protein home blenderized feeds (milk, eggs, lentils, oil) for his nasogastric/oral intake at one-tenth the cost of commercial tins."),
-                    ("Surgical Oncology", "Weekly trismus physiotherapy using stacked tongue depressors costs nothing and prevents permanent fibrous jaw locking after surgery and radiation."),
-                    ("Pathology", "No costly molecular panels (like PD-L1 or NGS) are needed to guide curative adjuvant chemoradiotherapy in resected oral cavity SCC—standard histopathology provides all required markers."),
+                    ("med", "Medical Oncology", "Generic cisplatin plus standard dexamethasone and 5-HT3 antagonist antiemetics delivers full guideline-concordant radiosensitization at minimal drug cost."),
+                    ("surg", "Surgical Oncology", "Weekly trismus physiotherapy using stacked tongue depressors costs nothing and prevents permanent fibrous jaw locking after surgery and radiation."),
+                    ("rad", "Radiation Oncology", "Every unplanned week of radiotherapy interruption reduces locoregional control in oral cavity SCC. Securing a free hospital-affiliated hostel bed for 6 weeks is as important to cure as the radiation beam itself."),
+                    ("path", "Pathology", "No costly molecular panels (like PD-L1 or NGS) are needed to guide curative adjuvant chemoradiotherapy in resected oral cavity SCC—standard histopathology provides all required markers."),
+                    ("pall", "Palliative & Supportive Care", "Our nutritionist can train his family to prepare clean, high-protein home blenderized feeds (milk, eggs, lentils, oil) for his nasogastric/oral intake at one-tenth the cost of commercial tins."),
                 ],
+                "consensus": "WHO-listed generic cisplatin + uninterrupted daily RT enabled by free patient-inn lodging, home-blenderized feeds, and tongue-depressor physiotherapy.",
             },
         ],
     },
     "case_fn_03": {
         "short_label": "Case 3: Febrile Neutropenia (Oncologic Emergency)",
+        "code": "FN-EMERG",
         "title": "Case 3: Chemotherapy-Induced Febrile Neutropenia",
         "subtitle": "Oncologic emergency triage, MASCC risk stratification & safe resource-conscious step-down",
+        "stage_tag": "ANC 0.28 x 10^9/L • MASCC 26",
+        "setting_tag": "Emergency • <1h Sepsis Protocol",
+        "est_time": "~5 min",
         "author": "Muhammad Salman (Final-Year MBBS)",
         "peer_checker": "Pending second-student verification",
         "specialist_review": "Not yet reviewed by a specialist",
         "changelog": [
-            "v1.0.0: Initial case build anchored to ESMO Management of Febrile Neutropenia CPG (2016) and WHO Model List of Essential Medicines (23rd List, 2023)."
+            "v2.0.0: Added MDT consensus synthesis, first-try concordance scoring, and anonymous pilot summary receipt.",
+            "v1.0.0: Initial case build anchored to ESMO Management of Febrile Neutropenia CPG (2016) and WHO Model List of Essential Medicines (23rd List, 2023).",
         ],
-        "patient_banner": (
-            "**Fictional Patient Vignette — Mr. T.M., 58-year-old man (Peshawar)**\n\n"
-            "Presents to the emergency department at 11:00 PM on Day 10 after Cycle 2 of R-CHOP chemotherapy for "
-            "diffuse large B-cell lymphoma (DLBCL). He reports a single oral temperature of 38.6°C at home 1 hour ago "
-            "and mild chills. He has no cough, dysuria, diarrhea, or indwelling central venous catheter. On exam: "
-            "Temp 38.5°C, BP 118/74 mmHg, HR 102 bpm, RR 18/min, SpO2 97% on room air, alert and oriented (GCS 15), "
-            "mild Grade 1 oral erythema, clear chest auscultation, soft non-tender abdomen."
+        "patient_title": "Fictional Patient Vignette — Mr. T.M., 58-year-old man (Peshawar)",
+        "patient_body": (
+            "Presents to the emergency department at <strong>11:00 PM on Day 10</strong> after Cycle 2 of R-CHOP chemotherapy for "
+            "diffuse large B-cell lymphoma (DLBCL). He reports a single oral temperature of <strong>38.6°C</strong> at home 1 hour ago "
+            "and mild chills. He has no cough, dysuria, diarrhea, or indwelling central venous catheter. "
+            "<br><strong>Vitals & Exam:</strong> Temp 38.5°C • BP 118/74 mmHg • HR 102 bpm • RR 18/min • SpO2 97% RA • Alert (GCS 15) • Grade 1 oral erythema • Clear chest • Soft non-tender abdomen."
         ),
         "quiz": [
             {
@@ -747,12 +906,13 @@ CASES = {
                     "url": "https://doi.org/10.1093/annonc/mdw325",
                 },
                 "mdt": [
-                    ("Medical Oncology", "Day 10 post-R-CHOP is the classic neutrophil nadir. Never wait for imaging or lab turnaround to delay the first antibiotic dose past 1 hour—draw blood cultures and infuse immediately."),
-                    ("Pathology", "Drawing two separate peripheral blood culture sets (aerobic and anaerobic bottles) before antibiotics maximizes pathogen recovery and helps distinguish true bacteremia from skin contaminants."),
-                    ("Palliative & Supportive Care", "Avoid rectal thermometers, enemas, or digital rectal exams during severe neutropenia—friable mucosa can trigger Gram-negative translocation and septic shock."),
-                    ("Radiation Oncology", "If he were receiving concurrent pelvic or thoracic radiation, we would also inspect irradiated mucosal portals carefully as a potential source of occult bacteremia."),
-                    ("Surgical Oncology", "Always examine perianal skin externally, dental/gingival margins, and any prior biopsy or port sites for subtle erythema or fluctuance, which may appear minimal when neutrophils are absent."),
+                    ("med", "Medical Oncology", "Day 10 post-R-CHOP is the classic neutrophil nadir. Never wait for imaging or lab turnaround to delay the first antibiotic dose past 1 hour—draw blood cultures and infuse immediately."),
+                    ("surg", "Surgical Oncology", "Always examine perianal skin externally, dental/gingival margins, and any prior biopsy or port sites for subtle erythema or fluctuance, which may appear minimal when neutrophils are absent."),
+                    ("rad", "Radiation Oncology", "If he were receiving concurrent pelvic or thoracic radiation, we would also inspect irradiated mucosal portals carefully as a potential source of occult bacteremia."),
+                    ("path", "Pathology", "Drawing two separate peripheral blood culture sets (aerobic and anaerobic bottles) before antibiotics maximizes pathogen recovery and helps distinguish true bacteremia from skin contaminants."),
+                    ("pall", "Palliative & Supportive Care", "Avoid rectal thermometers, enemas, or digital rectal exams during severe neutropenia—friable mucosa can trigger Gram-negative translocation and septic shock."),
                 ],
+                "consensus": "Confirmed febrile neutropenia (ANC 0.28 x 10^9/L); two blood culture sets + baseline labs/CXR drawn immediately with zero rectal instrumentation and <1-hour antibiotic start.",
             },
             {
                 "step_num": 2,
@@ -787,12 +947,13 @@ CASES = {
                     "url": "https://doi.org/10.1093/annonc/mdw325",
                 },
                 "mdt": [
-                    ("Medical Oncology", "Calculating the MASCC score objectively prevents both undertreatment of fragile high-risk patients and unnecessary week-long hospitalization of stable low-risk patients."),
-                    ("Palliative & Supportive Care", "Low-risk febrile neutropenia still carries real danger if outpatient follow-up fails—check that the patient has a working thermometer, phone access, and transport within 1 hour of the hospital."),
-                    ("Pathology", "Even in MASCC >=21 patients, initial blood cultures and inflammatory markers establish a baseline so any subsequent Gram-negative bacteremia is caught within 24–48 hours."),
-                    ("Surgical Oncology", "A clear chest X-ray, soft abdomen, and absence of deep soft-tissue abscesses confirm there is no occult surgical source requiring drainage."),
-                    ("Radiation Oncology", "Documenting uncomplicated febrile neutropenia accurately in his chart ensures future curative lymphoma therapy stays on schedule with secondary G-CSF prophylaxis."),
+                    ("med", "Medical Oncology", "Calculating the MASCC score objectively prevents both undertreatment of fragile high-risk patients and unnecessary week-long hospitalization of stable low-risk patients."),
+                    ("surg", "Surgical Oncology", "A clear chest X-ray, soft abdomen, and absence of deep soft-tissue abscesses confirm there is no occult surgical source requiring drainage."),
+                    ("rad", "Radiation Oncology", "Documenting uncomplicated febrile neutropenia accurately in his chart ensures future curative lymphoma therapy stays on schedule with secondary G-CSF prophylaxis."),
+                    ("path", "Pathology", "Even in MASCC >=21 patients, initial blood cultures and inflammatory markers establish a baseline so any subsequent Gram-negative bacteremia is caught within 24–48 hours."),
+                    ("pall", "Palliative & Supportive Care", "Low-risk febrile neutropenia still carries real danger if outpatient follow-up fails—check that the patient has a working thermometer, phone access, and transport within 1 hour of the hospital."),
                 ],
+                "consensus": "MASCC score = 26 (>=21, low risk for complications), qualifying him for initial 24-hour inpatient observation and potential oral step-down.",
             },
             {
                 "step_num": 3,
@@ -826,12 +987,13 @@ CASES = {
                     "url": "https://doi.org/10.1093/annonc/mdw325",
                 },
                 "mdt": [
-                    ("Medical Oncology", "Gram-negative bacteremia—especially Pseudomonas aeruginosa—kills fastest in neutropenia. Antipseudomonal beta-lactam monotherapy is as effective as dual therapy with less nephrotoxicity."),
-                    ("Pathology", "Avoiding unnecessary empiric vancomycin reduces selection pressure for vancomycin-resistant enterococci (VRE) and prevents acute kidney injury alongside chemotherapy."),
-                    ("Palliative & Supportive Care", "Assess oral mucositis pain and hydration status; simple saline/bicarbonate mouth rinses and paracetamol (after recording fever) improve comfort without masking hemodynamic deterioration."),
-                    ("Surgical Oncology", "If perianal tenderness or intra-abdominal signs were present, adding anaerobic coverage (metronidazole, or using piperacillin–tazobactam) would be essential."),
-                    ("Radiation Oncology", "Keeping renal function intact by avoiding unnecessary nephrotoxic combinations preserves eligibility for future systemic therapies."),
+                    ("med", "Medical Oncology", "Gram-negative bacteremia—especially Pseudomonas aeruginosa—kills fastest in neutropenia. Antipseudomonal beta-lactam monotherapy is as effective as dual therapy with less nephrotoxicity."),
+                    ("surg", "Surgical Oncology", "If perianal tenderness or intra-abdominal signs were present, adding anaerobic coverage (metronidazole, or using piperacillin–tazobactam) would be essential."),
+                    ("rad", "Radiation Oncology", "Keeping renal function intact by avoiding unnecessary nephrotoxic combinations preserves eligibility for future systemic therapies."),
+                    ("path", "Pathology", "Avoiding unnecessary empiric vancomycin reduces selection pressure for vancomycin-resistant enterococci (VRE) and prevents acute kidney injury alongside chemotherapy."),
+                    ("pall", "Palliative & Supportive Care", "Assess oral mucositis pain and hydration status; simple saline/bicarbonate mouth rinses and paracetamol (after recording fever) improve comfort without masking hemodynamic deterioration."),
                 ],
+                "consensus": "Single-agent antipseudomonal beta-lactam infused at 35 minutes; routine upfront vancomycin omitted due to absence of Gram-positive risk triggers.",
             },
             {
                 "step_num": 4,
@@ -869,19 +1031,20 @@ CASES = {
                     "url": "https://doi.org/10.1093/annonc/mdw325",
                 },
                 "mdt": [
-                    ("Medical Oncology", "Oral ciprofloxacin + amoxicillin–clavulanate is backed by randomized trials in MASCC >=21 patients. Save money for secondary G-CSF prophylaxis in Cycle 3 so we don't have to reduce his curative R-CHOP doses."),
-                    ("Palliative & Supportive Care", "Give him a written Urdu/Pashto red-flag card: return immediately to the emergency room if temperature >=38.0°C recurs, rigors develop, or oral intake stops."),
-                    ("Pathology", "Our microbiology lab flags any late-positive blood culture at 48–72 hours directly to the oncology duty phone so outpatient therapy can be adjusted immediately if needed."),
-                    ("Surgical Oncology", "Early discharge from the inpatient ward also protects a neutropenic lymphoma patient from acquiring multidrug-resistant hospital-acquired organisms."),
-                    ("Radiation Oncology", "Maintaining full R-CHOP dose intensity via secondary G-CSF maximizes his chance of complete metabolic remission, potentially sparing him salvage radiotherapy later."),
+                    ("med", "Medical Oncology", "Oral ciprofloxacin + amoxicillin–clavulanate is backed by randomized trials in MASCC >=21 patients. Save money for secondary G-CSF prophylaxis in Cycle 3 so we don't have to reduce his curative R-CHOP doses."),
+                    ("surg", "Surgical Oncology", "Early discharge from the inpatient ward also protects a neutropenic lymphoma patient from acquiring multidrug-resistant hospital-acquired organisms."),
+                    ("rad", "Radiation Oncology", "Maintaining full R-CHOP dose intensity via secondary G-CSF maximizes his chance of complete metabolic remission, potentially sparing him salvage radiotherapy later."),
+                    ("path", "Pathology", "Our microbiology lab flags any late-positive blood culture at 48–72 hours directly to the oncology duty phone so outpatient therapy can be adjusted immediately if needed."),
+                    ("pall", "Palliative & Supportive Care", "Give him a written Urdu/Pashto red-flag card: return immediately to the emergency room if temperature >=38.0°C recurs, rigors develop, or oral intake stops."),
                 ],
+                "consensus": "24-hour stabilized step-down to WHO-listed oral ciprofloxacin + amoxicillin–clavulanate with daily follow-up, red-flag card, and Cycle 3 secondary G-CSF prophylaxis.",
             },
         ],
     },
 }
 
 # -----------------------------------------------------------------------------
-# SESSION STATE INITIALIZATION (Scoped per case_id)
+# SESSION STATE & GAMIFICATION ENGINE (Anonymous, session-only)
 # -----------------------------------------------------------------------------
 if "case_state" not in st.session_state:
     st.session_state["case_state"] = {}
@@ -894,6 +1057,7 @@ def get_case_state(case_id: str) -> dict:
             "pre_submitted": False,
             "step_answers": {},
             "step_submitted": {},
+            "step_first_try_correct": {},
             "post_answers": {},
             "post_submitted": False,
         }
@@ -906,34 +1070,180 @@ def reset_case_state(case_id: str) -> None:
         "pre_submitted": False,
         "step_answers": {},
         "step_submitted": {},
+        "step_first_try_correct": {},
         "post_answers": {},
         "post_submitted": False,
     }
 
 
-# -----------------------------------------------------------------------------
-# HEADER & MANDATORY DISCLAIMER
-# -----------------------------------------------------------------------------
-st.title("🩺 OncoBoard MDT")
-st.caption("Mobile Virtual Tumour Board for Medical Students • Built from Published Oncology Guidelines")
+def compute_gamification_metrics() -> dict:
+    total_xp = 0
+    cases_completed = 0
+    first_try_total = 0
+    twist_mastered = 0
+    positive_deltas = 0
 
+    for cid, cdata in CASES.items():
+        st_c = get_case_state(cid)
+        if st_c["pre_submitted"]:
+            pre_s = sum(1 for i, q in enumerate(cdata["quiz"]) if st_c["pre_answers"].get(i) == q["answer_idx"])
+            total_xp += pre_s * 10
+        else:
+            pre_s = None
+
+        for idx in range(len(cdata["steps"])):
+            if st_c["step_submitted"].get(idx, False):
+                if st_c["step_first_try_correct"].get(idx, False):
+                    total_xp += 25
+                    first_try_total += 1
+                    if idx == 3:
+                        twist_mastered += 1
+                else:
+                    total_xp += 10
+
+        if st_c["post_submitted"]:
+            post_s = sum(1 for i, q in enumerate(cdata["quiz"]) if st_c["post_answers"].get(i) == q["answer_idx"])
+            total_xp += post_s * 15
+            cases_completed += 1
+            if pre_s is not None and post_s > pre_s:
+                total_xp += 30
+                positive_deltas += 1
+
+    if total_xp >= 420:
+        rank = "Guideline-Concordant Lead"
+    elif total_xp >= 250:
+        rank = "Tumour Board Fellow"
+    elif total_xp >= 110:
+        rank = "MDT Presenter"
+    else:
+        rank = "Clinical Clerk"
+
+    fn_state = get_case_state("case_fn_03")
+    golden_hour = (
+        fn_state["step_first_try_correct"].get(0, False)
+        and fn_state["step_first_try_correct"].get(2, False)
+    )
+
+    badges = [
+        ("🧭 Guideline Navigator", cases_completed >= 1, "Complete your first MDT case & Post-Quiz"),
+        ("🎯 Precision Decision-Maker", first_try_total >= 4, "Get 4+ MDT decisions right on the first try"),
+        ("⚖️ WHO Resource Steward", twist_mastered >= 2, "Master 2+ WHO Essential Medicines affordability twists"),
+        ("⚡ Golden Hour Responder", golden_hour, "Nail <1h triage & empiric therapy in Febrile Neutropenia"),
+        ("📈 Growth Mindset", positive_deltas >= 1, "Improve your score from Pre-Quiz to Post-Quiz"),
+        ("🏆 MDT Board Complete", cases_completed == len(CASES), "Complete all 3 oncology cases"),
+    ]
+
+    return {
+        "xp": total_xp,
+        "rank": rank,
+        "cases_completed": cases_completed,
+        "first_try_total": first_try_total,
+        "badges": badges,
+    }
+
+
+metrics = compute_gamification_metrics()
+
+# -----------------------------------------------------------------------------
+# HEADER, MANDATORY DISCLAIMER & COMPACT CLINICAL PROGRESS HUD
+# -----------------------------------------------------------------------------
 st.markdown(
     """
-    <div class="disclaimer-banner">
-        <strong>Educational Notice:</strong> Student-built from published guidelines. Not yet reviewed by a specialist.
-        For education only. All patient vignettes are entirely fictional.
+    <div class="app-header">
+        <div class="app-header-title">🩺 OncoBoard MDT</div>
+        <div class="app-header-sub">Mobile Virtual Tumour Board for Medical Students • Guideline-Anchored Case Simulator</div>
     </div>
     """,
     unsafe_allow_html=True,
 )
 
-# Case Selector (All 3 cases active)
+st.markdown(
+    """
+    <div class="disclaimer-banner">
+        <strong>Educational Notice:</strong> Student-built from published guidelines. Not yet reviewed by a specialist.
+        For education only. All patient vignettes are entirely fictional, and no personal identifiers are recorded.
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+st.markdown(
+    f"""
+    <div class="hud-grid">
+        <div class="hud-card">
+            <div class="hud-label">Trainee Rank</div>
+            <div class="hud-val">{metrics['rank']}</div>
+        </div>
+        <div class="hud-card">
+            <div class="hud-label">Clinical XP</div>
+            <div class="hud-val">{metrics['xp']} XP</div>
+        </div>
+        <div class="hud-card">
+            <div class="hud-label">1st-Try MDT</div>
+            <div class="hud-val">{metrics['first_try_total']} / 12</div>
+        </div>
+        <div class="hud-card">
+            <div class="hud-label">Cases Done</div>
+            <div class="hud-val">{metrics['cases_completed']} / {len(CASES)}</div>
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+with st.expander("🏅 Competency Badges & Anonymous Pilot Receipt", expanded=False):
+    badge_html = ""
+    for b_name, unlocked, b_desc in metrics["badges"]:
+        cls = "badge-unlocked" if unlocked else "badge-locked"
+        prefix = "✓ " if unlocked else "🔒 "
+        badge_html += f"<span class='badge-chip {cls}' title='{b_desc}'>{prefix}{b_name}</span>"
+    st.markdown(badge_html, unsafe_allow_html=True)
+    st.caption("Hover or tap badges to view criteria. Complete cases to unlock all 6 clinical milestones.")
+
+    summary_lines = [f"OncoBoard MDT v2.0 | Rank: {metrics['rank']} | XP: {metrics['xp']} | 1st-Try MDT: {metrics['first_try_total']}/12"]
+    for cid, cdata in CASES.items():
+        st_c = get_case_state(cid)
+        pre_txt = (
+            f"{sum(1 for i, q in enumerate(cdata['quiz']) if st_c['pre_answers'].get(i) == q['answer_idx'])}/5"
+            if st_c["pre_submitted"]
+            else "NA"
+        )
+        post_txt = (
+            f"{sum(1 for i, q in enumerate(cdata['quiz']) if st_c['post_answers'].get(i) == q['answer_idx'])}/5"
+            if st_c["post_submitted"]
+            else "NA"
+        )
+        mdt_txt = f"{sum(1 for i in range(4) if st_c['step_first_try_correct'].get(i, False))}/4"
+        summary_lines.append(f"- {cdata['code']}: Pre={pre_txt} | Post={post_txt} | MDT_1stTry={mdt_txt}")
+    st.code("\n".join(summary_lines), language="text")
+    st.caption("Anonymous session receipt (zero personal identifiers) — copyable for educational pilot feedback.")
+
+# -----------------------------------------------------------------------------
+# CASE SELECTOR & METADATA STRIP
+# -----------------------------------------------------------------------------
 case_keys = list(CASES.keys())
-case_labels = [CASES[k]["short_label"] for k in case_keys]
+case_labels = []
+for k in case_keys:
+    st_k = get_case_state(k)
+    status_icon = "✅" if st_k["post_submitted"] else ("🟡" if len(st_k["step_submitted"]) > 0 or st_k["pre_submitted"] else "⚪")
+    case_labels.append(f"{status_icon} {CASES[k]['short_label']}")
+
 selected_label = st.selectbox("Select Clinical Case", case_labels)
 selected_case_id = case_keys[case_labels.index(selected_label)]
 case = CASES[selected_case_id]
 state = get_case_state(selected_case_id)
+
+st.markdown(
+    f"""
+    <div class="case-meta-strip">
+        <span class="pill pill-teal">{case['stage_tag']}</span>
+        <span class="pill pill-blue">{case['setting_tag']}</span>
+        <span class="pill pill-amber">⏱ {case['est_time']}</span>
+        <span class="pill pill-emerald">WHO EML Twist Included</span>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 # -----------------------------------------------------------------------------
 # MAIN NAVIGATION TABS (Mobile-friendly 4-step workflow)
@@ -946,10 +1256,10 @@ tab_pre, tab_mdt, tab_post, tab_audit = st.tabs(
 # TAB 1: 5-QUESTION PRE-TEST
 # =============================================================================
 with tab_pre:
-    st.subheader(f"Baseline Knowledge Check — {case['short_label']}")
+    st.subheader(f"Baseline Check — {case['short_label']}")
     st.write(
-        "Complete these 5 questions **before** entering the Multidisciplinary Tumour Board so you can measure "
-        "your learning gain afterward. No personal identifiers are recorded."
+        "Answer these 5 questions **before** entering the Multidisciplinary Tumour Board to establish your baseline "
+        "(+10 XP per correct answer). No personal data is collected."
     )
 
     for idx, item in enumerate(case["quiz"]):
@@ -969,6 +1279,7 @@ with tab_pre:
             st.warning("Please answer all 5 questions before locking in your pre-test score.")
         else:
             state["pre_submitted"] = True
+            st.rerun()
 
     if state["pre_submitted"]:
         pre_score = sum(
@@ -977,8 +1288,8 @@ with tab_pre:
             if state["pre_answers"].get(i) == q["answer_idx"]
         )
         st.success(
-            f"Pre-Test Completed: **{pre_score} / {len(case['quiz'])}** ({pre_score * 20}%). "
-            "Proceed to **Tab 2: MDT Board**."
+            f"Baseline Locked: **{pre_score} / {len(case['quiz'])}** ({pre_score * 20}%) • +{pre_score * 10} XP earned. "
+            "Switch to **Tab 2: MDT Board** above."
         )
 
 # =============================================================================
@@ -986,15 +1297,31 @@ with tab_pre:
 # =============================================================================
 with tab_mdt:
     st.subheader(case["title"])
-    st.caption(f"Author: {case['author']} | Status: {case['specialist_review']}")
+    st.caption(f"Author: {case['author']} • Status: {case['specialist_review']}")
 
-    st.markdown(f"<div class='vignette-card'>{case['patient_banner']}</div>", unsafe_allow_html=True)
+    st.markdown(
+        f"""
+        <div class="vignette-card">
+            <div class="vignette-title">{case['patient_title']}</div>
+            <div>{case['patient_body']}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     completed_steps = sum(1 for i in range(len(case["steps"])) if state["step_submitted"].get(i, False))
     st.progress(
         completed_steps / len(case["steps"]),
         text=f"MDT Decisions Completed: {completed_steps} of {len(case['steps'])}",
     )
+
+    role_class_map = {
+        "med": ("mdt-med", "role-med"),
+        "surg": ("mdt-surg", "role-surg"),
+        "rad": ("mdt-rad", "role-rad"),
+        "path": ("mdt-path", "role-path"),
+        "pall": ("mdt-pall", "role-pall"),
+    }
 
     for idx, step in enumerate(case["steps"]):
         with st.container(border=True):
@@ -1020,16 +1347,31 @@ with tab_mdt:
                 if idx not in state["step_answers"]:
                     st.warning("Select an option first to see the MDT consensus and guideline source.")
                 else:
+                    if not state["step_submitted"].get(idx, False):
+                        state["step_first_try_correct"][idx] = (
+                            state["step_answers"][idx] == step["correct_idx"]
+                        )
                     state["step_submitted"][idx] = True
+                    st.rerun()
 
             if state["step_submitted"].get(idx, False):
                 chosen_idx = state["step_answers"][idx]
+                first_try = state["step_first_try_correct"].get(idx, False)
+
                 if chosen_idx == step["correct_idx"]:
-                    st.success("✅ **Guideline-Concordant Decision**")
+                    xp_msg = "+25 XP (First-Try Concordant!)" if first_try else "+10 XP (Guideline Aligned)"
+                    st.success(f"✅ **Guideline-Concordant Decision** • {xp_msg}")
                 else:
                     st.error(f"❌ **Recommended Option:** {step['options'][step['correct_idx']]}")
 
-                st.write(step["rationale"])
+                st.markdown(
+                    f"""
+                    <div class="rationale-box">
+                        <strong>Clinical Rationale:</strong> {step['rationale']}
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
 
                 g = step["guideline"]
                 st.markdown(
@@ -1044,27 +1386,37 @@ with tab_mdt:
                     unsafe_allow_html=True,
                 )
 
-                st.markdown("**🗣️ Multidisciplinary Tumour Board Perspectives**")
-                for role, comment in step["mdt"]:
+                st.markdown("**🗣️ 5-Specialist Multidisciplinary Tumour Board**")
+                for r_code, role_name, comment in step["mdt"]:
+                    box_cls, role_cls = role_class_map[r_code]
                     st.markdown(
                         f"""
-                        <div class="mdt-box">
-                            <div class="mdt-role">{role}</div>
+                        <div class="mdt-box {box_cls}">
+                            <div class="mdt-role {role_cls}">{role_name}</div>
                             <div>{comment}</div>
                         </div>
                         """,
                         unsafe_allow_html=True,
                     )
 
+                st.markdown(
+                    f"""
+                    <div class="consensus-box">
+                        <strong>🤝 MDT Consensus Takeaway:</strong> {step['consensus']}
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+
     if completed_steps == len(case["steps"]):
-        st.success("All 4 MDT decisions completed! Move to **Tab 3: Post-Quiz** to measure your score improvement.")
+        st.success("All 4 MDT decisions completed! Proceed to **Tab 3: Post-Quiz** to lock in your learning gain.")
 
 # =============================================================================
 # TAB 3: 5-QUESTION POST-TEST & LEARNING DELTA
 # =============================================================================
 with tab_post:
-    st.subheader(f"Post-MDT Knowledge Check — {case['short_label']}")
-    st.write("Re-test the 5 core clinical principles after reviewing the MDT discussion and guideline sources.")
+    st.subheader(f"Post-MDT Check — {case['short_label']}")
+    st.write("Re-test the 5 core clinical principles after reviewing the MDT board (+15 XP/question + +30 XP Learning Gain Bonus).")
 
     for idx, item in enumerate(case["quiz"]):
         st.markdown(f"**{item['q']}**")
@@ -1083,6 +1435,7 @@ with tab_post:
             st.warning("Please answer all 5 questions first.")
         else:
             state["post_submitted"] = True
+            st.rerun()
 
     if state["post_submitted"]:
         post_score = sum(
@@ -1099,15 +1452,24 @@ with tab_post:
             if state["pre_submitted"]
             else None
         )
+        mdt_first_try = sum(1 for i in range(len(case["steps"])) if state["step_first_try_correct"].get(i, False))
 
-        col1, col2, col3 = st.columns(3)
+        col1, col2, col3, col4 = st.columns(4)
         col1.metric("Pre-Test", f"{pre_score}/5" if pre_score is not None else "Skipped")
         col2.metric("Post-Test", f"{post_score}/5")
         if pre_score is not None:
             delta = post_score - pre_score
-            col3.metric("Score Change", f"{delta:+d}", delta=f"{delta * 20:+d}%")
+            col3.metric("Score Gain", f"{delta:+d}", delta=f"{delta * 20:+d}%")
         else:
             col3.metric("Accuracy", f"{post_score * 20}%")
+        col4.metric("1st-Try MDT", f"{mdt_first_try}/4")
+
+        st.markdown("#### Anonymous Case Completion Receipt (Tap to Copy)")
+        pre_str = f"{pre_score}/5" if pre_score is not None else "NA"
+        st.code(
+            f"OncoBoard MDT | Case: {case['code']} | Pre: {pre_str} | Post: {post_score}/5 | MDT_1stTry: {mdt_first_try}/4",
+            language="text",
+        )
 
         st.markdown("---")
         st.markdown("### Question-by-Question Guideline Review")
@@ -1121,7 +1483,7 @@ with tab_post:
                 st.write(q["explanation"])
                 st.caption(f"Source: {q['source']}")
 
-        if st.button("Reset Case & Retake", key=f"reset_{selected_case_id}", use_container_width=True):
+        if st.button("Reset This Case & Retake", key=f"reset_{selected_case_id}", use_container_width=True):
             reset_case_state(selected_case_id)
             st.rerun()
 
@@ -1132,7 +1494,7 @@ with tab_audit:
     st.subheader("Guideline Verification & Public Correction Log")
     st.write(
         "Every clinical decision on OncoBoard MDT is written in original prose from named published guidelines "
-        "and independently audited by a second medical student against the primary source."
+        "and independently audited by a second medical student against the primary source. No personal data is stored."
     )
 
     st.markdown(
@@ -1151,7 +1513,7 @@ with tab_audit:
             {
                 "Decision": s["title"],
                 "Guideline & Year": f"{s['guideline']['name']} ({s['guideline']['year']})",
-                "Section": s["guideline"]["section"],
+                "Section": s['guideline']['section'],
                 "Peer Audit": "Pending",
             }
         )

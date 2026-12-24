@@ -1,4 +1,4 @@
-# Hi Khadija ✨ — Cute Pastel Streamlit App (v2)
+# Hi Khadija ✨ — Super-Blur Frosted Glass Streamlit App (v3)
 
 ## How to Run
 

@@ -51,7 +51,6 @@ TREATS = [
 ]
 
 
-# Reliable Streamlit button callbacks (no double-rerun race conditions)
 def trigger_magic():
     st.session_state.magic_burst += 1
     st.toast("Sending extra sparkles & birthday magic to Khadija! 💖✨")
@@ -77,42 +76,100 @@ st.markdown(
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@600;700&display=swap');
 
-    /* Hide default Streamlit header/footer chrome */
+    /* Hide default Streamlit chrome */
     [data-testid="stHeader"], footer, #MainMenu {{
         visibility: hidden;
         height: 0;
     }}
 
-    /* Animated pastel gradient backdrop */
+    /* Dreamy pastel mesh base */
     .stApp {{
-        background: linear-gradient(-45deg, #ffd6e7, #ffeef6, #f3d9fa, #ffdeeb);
-        background-size: 400% 400%;
-        animation: bgShift 12s ease infinite;
+        background: radial-gradient(circle at 15% 20%, #ff9ebb 0%, transparent 45%),
+                    radial-gradient(circle at 85% 25%, #d8b4fe 0%, transparent 48%),
+                    radial-gradient(circle at 25% 85%, #ffc2d1 0%, transparent 50%),
+                    radial-gradient(circle at 80% 80%, #f3c4fb 0%, transparent 45%),
+                    linear-gradient(135deg, #ffe5ec 0%, #f8edeb 50%, #f3d5ff 100%);
         font-family: 'Quicksand', sans-serif;
+        overflow-x: hidden;
     }}
 
-    @keyframes bgShift {{
-        0% {{ background-position: 0% 50%; }}
-        50% {{ background-position: 100% 50%; }}
-        100% {{ background-position: 0% 50%; }}
+    /* Heavy background bokeh blobs so the frosted glass visibly blurs rich colors */
+    .bokeh-canvas {{
+        position: fixed;
+        inset: 0;
+        pointer-events: none !important;
+        overflow: hidden;
+        z-index: 0;
+    }}
+    .bokeh-orb {{
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(55px);
+        opacity: 0.78;
+        animation: driftOrb 14s ease-in-out infinite alternate;
+    }}
+    .orb-1 {{
+        width: 360px;
+        height: 360px;
+        background: #ff5d9e;
+        top: -60px;
+        left: -40px;
+        animation-duration: 13s;
+    }}
+    .orb-2 {{
+        width: 400px;
+        height: 400px;
+        background: #c77dff;
+        top: 12%;
+        right: -70px;
+        animation-duration: 16s;
+    }}
+    .orb-3 {{
+        width: 380px;
+        height: 380px;
+        background: #ff85a1;
+        bottom: -80px;
+        left: 12%;
+        animation-duration: 15s;
+    }}
+    .orb-4 {{
+        width: 320px;
+        height: 320px;
+        background: #ffacc5;
+        top: 45%;
+        left: 38%;
+        animation-duration: 11s;
+    }}
+    .orb-5 {{
+        width: 350px;
+        height: 350px;
+        background: #e0aaff;
+        bottom: -40px;
+        right: 8%;
+        animation-duration: 14s;
     }}
 
-    /* Frosted glass coquette card */
+    @keyframes driftOrb {{
+        0% {{ transform: translate(0px, 0px) scale(1); }}
+        50% {{ transform: translate(35px, -30px) scale(1.12); }}
+        100% {{ transform: translate(-25px, 25px) scale(0.95); }}
+    }}
+
+    /* SUPER BLUR Main Frosted Glass Container */
     [data-testid="stMainBlockContainer"] {{
-        max-width: 700px !important;
+        max-width: 720px !important;
         margin: 1.8rem auto !important;
-        padding: 2.6rem 2.4rem 2.4rem !important;
-        background: rgba(255, 255, 255, 0.9) !important;
-        backdrop-filter: blur(18px);
-        -webkit-backdrop-filter: blur(18px);
-        border-radius: 38px !important;
-        border: 3.5px solid #ffffff !important;
-        outline: 2.5px dashed rgba(240, 101, 149, 0.45);
-        outline-offset: -14px;
+        padding: 2.8rem 2.5rem 2.5rem !important;
+        background: rgba(255, 255, 255, 0.36) !important;
+        backdrop-filter: blur(46px) saturate(190%) !important;
+        -webkit-backdrop-filter: blur(46px) saturate(190%) !important;
+        border-radius: 42px !important;
+        border: 2px solid rgba(255, 255, 255, 0.82) !important;
         box-shadow:
-            0 22px 55px rgba(214, 51, 108, 0.18),
-            0 0 0 10px rgba(255, 222, 235, 0.55);
-        color: #862e59 !important;
+            0 28px 70px rgba(190, 24, 93, 0.22),
+            inset 0 2px 3px rgba(255, 255, 255, 0.95),
+            inset 0 -4px 18px rgba(255, 182, 213, 0.35) !important;
+        color: #701a45 !important;
         position: relative;
         z-index: 5;
     }}
@@ -123,124 +180,136 @@ st.markdown(
         font-family: 'Quicksand', sans-serif !important;
     }}
 
-    /* Top floating bow badge */
-    .bow-wrap {{
-        text-align: center;
+    /* Top Frosted Glass Header Strip */
+    .glass-top-bar {{
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
         margin-bottom: 10px;
     }}
-    .bow-badge {{
+    .glass-emblem {{
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 74px;
-        height: 74px;
-        border-radius: 50%;
-        background: linear-gradient(135deg, #ff85b3, #f06595);
-        font-size: 38px;
-        border: 4px solid #ffffff;
-        box-shadow: 0 10px 24px rgba(240, 101, 149, 0.38);
-        animation: bounceBow 2.6s ease-in-out infinite;
+        width: 68px;
+        height: 68px;
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.52);
+        backdrop-filter: blur(28px);
+        -webkit-backdrop-filter: blur(28px);
+        border: 2px solid rgba(255, 255, 255, 0.9);
+        font-size: 36px;
+        box-shadow:
+            0 10px 24px rgba(214, 51, 108, 0.2),
+            inset 0 1px 2px rgba(255, 255, 255, 0.95);
+        animation: gentleTilt 3s ease-in-out infinite;
     }}
-    @keyframes bounceBow {{
-        0%, 100% {{ transform: translateY(0) rotate(-5deg); }}
-        50% {{ transform: translateY(-7px) rotate(5deg); }}
+    @keyframes gentleTilt {{
+        0%, 100% {{ transform: rotate(-4deg) translateY(0); }}
+        50% {{ transform: rotate(4deg) translateY(-5px); }}
     }}
 
-    /* Sweet pill tag — BIG */
-    .pill-tag {{
-        text-align: center;
-        margin: 12px 0 8px;
-    }}
-    .pill-tag span {{
-        display: inline-block;
-        background: #ffdeeb;
-        color: #d6336c !important;
+    .glass-chip {{
+        background: rgba(255, 255, 255, 0.48);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        border: 1.5px solid rgba(255, 255, 255, 0.85);
+        color: #b5175c !important;
         font-size: 1.05rem;
         font-weight: 700;
-        letter-spacing: 1.6px;
+        letter-spacing: 1.8px;
         text-transform: uppercase;
-        padding: 8px 22px;
+        padding: 10px 22px;
         border-radius: 999px;
-        box-shadow: 0 4px 12px rgba(240, 101, 149, 0.16);
+        box-shadow: 0 8px 20px rgba(214, 51, 108, 0.14);
     }}
 
-    /* EXTRA BIG cursive gradient title */
+    /* EXTRA BIG Glowing Cursive Title */
     .hero-title {{
         font-family: 'Pacifico', cursive !important;
-        font-size: clamp(3.6rem, 9vw, 4.8rem);
+        font-size: clamp(3.8rem, 9.5vw, 5.1rem);
         line-height: 1.22;
         text-align: center;
-        margin: 10px 0 18px;
-        background: linear-gradient(135deg, #e64980 0%, #f783ac 48%, #be4bdb 100%);
+        margin: 8px 0 20px;
+        background: linear-gradient(135deg, #c9184a 0%, #ff4d8d 50%, #9d4edd 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
-        filter: drop-shadow(0 4px 8px rgba(230, 73, 128, 0.22));
-        animation: floatTitle 3.4s ease-in-out infinite;
+        filter: drop-shadow(0 4px 12px rgba(255, 255, 255, 0.85))
+                drop-shadow(0 6px 16px rgba(201, 24, 74, 0.25));
+        animation: floatTitle 3.6s ease-in-out infinite;
     }}
     @keyframes floatTitle {{
         0%, 100% {{ transform: translateY(0); }}
         50% {{ transform: translateY(-5px); }}
     }}
 
-    /* BIG Birthday Highlight Banner */
-    .birthday-banner {{
-        background: linear-gradient(135deg, #ffdeeb 0%, #f3d9fa 100%);
-        border: 2.5px solid #f06595;
-        border-radius: 26px;
-        padding: 22px 24px;
+    /* SUPER BLUR Frosted Birthday Spotlight Card */
+    .birthday-glass-card {{
+        background: rgba(255, 255, 255, 0.44);
+        backdrop-filter: blur(34px) saturate(180%);
+        -webkit-backdrop-filter: blur(34px) saturate(180%);
+        border: 2px solid rgba(255, 255, 255, 0.88);
+        border-radius: 30px;
+        padding: 24px 26px;
         text-align: center;
-        margin: 12px 0 18px;
+        margin: 14px 0 18px;
         box-shadow:
-            0 10px 24px rgba(240, 101, 149, 0.18),
-            inset 0 0 16px rgba(255, 255, 255, 0.8);
+            0 16px 36px rgba(201, 24, 74, 0.18),
+            inset 0 2px 3px rgba(255, 255, 255, 0.95);
     }}
-    .birthday-emoji {{
-        font-size: 2rem;
-        margin-bottom: 6px;
-        letter-spacing: 6px;
+    .birthday-icons {{
+        font-size: 2.1rem;
+        letter-spacing: 8px;
+        margin-bottom: 8px;
     }}
     .birthday-text {{
-        color: #b5175c !important;
-        font-size: clamp(1.5rem, 4vw, 1.88rem);
+        color: #9d174d !important;
+        font-size: clamp(1.55rem, 4vw, 1.95rem);
         font-weight: 700;
-        line-height: 1.4;
+        line-height: 1.38;
         margin: 0;
+        text-shadow: 0 1px 12px rgba(255, 255, 255, 0.9);
     }}
 
-    /* BIG Sweet note box */
-    .note-card {{
-        background: linear-gradient(135deg, #fff5f9, #fdf2ff);
-        border: 2px solid #fcc2d7;
-        border-radius: 24px;
+    /* SUPER BLUR Frosted Sweet Note Card */
+    .note-glass-card {{
+        background: rgba(255, 255, 255, 0.38);
+        backdrop-filter: blur(30px) saturate(170%);
+        -webkit-backdrop-filter: blur(30px) saturate(170%);
+        border: 1.5px solid rgba(255, 255, 255, 0.8);
+        border-radius: 26px;
         padding: 20px 24px;
         text-align: center;
-        color: #862e59 !important;
-        font-size: clamp(1.3rem, 3.2vw, 1.5rem);
+        color: #701a45 !important;
+        font-size: clamp(1.32rem, 3.3vw, 1.55rem);
         font-weight: 700;
         line-height: 1.5;
-        margin: 12px 0 20px;
-        box-shadow: inset 0 0 14px rgba(255, 222, 235, 0.65);
+        margin: 12px 0 22px;
+        box-shadow:
+            0 10px 26px rgba(190, 24, 93, 0.12),
+            inset 0 1px 2px rgba(255, 255, 255, 0.9);
+        text-shadow: 0 1px 10px rgba(255, 255, 255, 0.85);
     }}
 
-    /* BIG Decorative divider */
-    .cute-divider {{
+    /* Frosted Section Header */
+    .section-glass-header {{
+        background: rgba(255, 255, 255, 0.35);
+        backdrop-filter: blur(22px);
+        -webkit-backdrop-filter: blur(22px);
+        border: 1.5px solid rgba(255, 255, 255, 0.78);
+        border-radius: 999px;
+        padding: 10px 22px;
         text-align: center;
-        color: #f06595;
-        font-size: 1.5rem;
-        letter-spacing: 10px;
-        margin: 8px 0 20px;
-    }}
-
-    /* BIG Section label */
-    .section-label {{
-        text-align: center;
-        color: #a61e4d !important;
+        color: #9d174d !important;
         font-weight: 700;
-        font-size: 1.4rem;
-        margin: 22px 0 14px;
+        font-size: 1.38rem;
+        margin: 24px 0 16px;
+        box-shadow: 0 6px 18px rgba(190, 24, 93, 0.1);
+        text-shadow: 0 1px 8px rgba(255, 255, 255, 0.85);
     }}
 
-    /* Style Streamlit buttons into BIG clickable pink pills across all Streamlit versions */
+    /* BIG Frosted Glass Pill Buttons */
     div.stButton {{
         position: relative !important;
         z-index: 20 !important;
@@ -251,11 +320,13 @@ st.markdown(
         font-family: 'Quicksand', sans-serif !important;
         font-weight: 700 !important;
         font-size: 1.25rem !important;
-        padding: 0.85rem 1.4rem !important;
-        min-height: 60px !important;
+        padding: 0.9rem 1.4rem !important;
+        min-height: 62px !important;
         cursor: pointer !important;
         pointer-events: auto !important;
-        transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+        backdrop-filter: blur(26px) saturate(180%) !important;
+        -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
+        transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
     }}
     div.stButton > button p {{
         font-size: 1.25rem !important;
@@ -263,13 +334,15 @@ st.markdown(
         margin: 0 !important;
     }}
 
-    /* Primary button (compatible with both old `kind` and new `data-testid`) */
+    /* Primary Frosted Rose-Glow Button */
     div.stButton > button[kind="primary"],
     div.stButton > button[data-testid="stBaseButton-primary"] {{
-        background: linear-gradient(135deg, #ff7eb3 0%, #f06595 50%, #e64980 100%) !important;
+        background: linear-gradient(135deg, rgba(255, 77, 141, 0.82), rgba(214, 51, 108, 0.88)) !important;
         color: #ffffff !important;
-        border: none !important;
-        box-shadow: 0 10px 24px rgba(230, 73, 128, 0.35) !important;
+        border: 2px solid rgba(255, 255, 255, 0.85) !important;
+        box-shadow:
+            0 12px 28px rgba(214, 51, 108, 0.34),
+            inset 0 1px 2px rgba(255, 255, 255, 0.8) !important;
     }}
     div.stButton > button[kind="primary"] p,
     div.stButton > button[data-testid="stBaseButton-primary"] p {{
@@ -278,58 +351,67 @@ st.markdown(
     div.stButton > button[kind="primary"]:hover,
     div.stButton > button[data-testid="stBaseButton-primary"]:hover {{
         transform: translateY(-3px) scale(1.02) !important;
-        box-shadow: 0 14px 28px rgba(230, 73, 128, 0.48) !important;
+        box-shadow: 0 16px 34px rgba(214, 51, 108, 0.45) !important;
     }}
 
-    /* Secondary buttons */
+    /* Secondary Frosted Milky Glass Buttons */
     div.stButton > button[kind="secondary"],
     div.stButton > button[data-testid="stBaseButton-secondary"] {{
-        background: #fff0f6 !important;
-        color: #d6336c !important;
-        border: 2.5px solid #faa2c1 !important;
-        box-shadow: 0 6px 16px rgba(240, 101, 149, 0.14) !important;
+        background: rgba(255, 255, 255, 0.48) !important;
+        color: #9d174d !important;
+        border: 2px solid rgba(255, 255, 255, 0.88) !important;
+        box-shadow:
+            0 8px 22px rgba(190, 24, 93, 0.14),
+            inset 0 1px 2px rgba(255, 255, 255, 0.95) !important;
     }}
     div.stButton > button[kind="secondary"] p,
     div.stButton > button[data-testid="stBaseButton-secondary"] p {{
-        color: #d6336c !important;
+        color: #9d174d !important;
     }}
     div.stButton > button[kind="secondary"]:hover,
     div.stButton > button[data-testid="stBaseButton-secondary"]:hover {{
-        background: #ffdeeb !important;
-        border-color: #f06595 !important;
+        background: rgba(255, 255, 255, 0.72) !important;
+        border-color: #ffffff !important;
         transform: translateY(-2px) scale(1.02) !important;
+        box-shadow: 0 12px 26px rgba(214, 51, 108, 0.22) !important;
     }}
 
-    /* BIG Treat reaction banner */
-    .treat-box {{
-        background: linear-gradient(135deg, #fff0f6, #f8f0fc);
-        border: 2.5px dashed #f06595;
-        border-radius: 24px;
+    /* SUPER BLUR Treat Reveal Card */
+    .treat-glass-reveal {{
+        background: rgba(255, 255, 255, 0.55);
+        backdrop-filter: blur(36px) saturate(190%);
+        -webkit-backdrop-filter: blur(36px) saturate(190%);
+        border: 2px solid rgba(255, 255, 255, 0.92);
+        border-radius: 28px;
         padding: 20px 24px;
         text-align: center;
-        margin: 14px 0 16px;
-        box-shadow: 0 10px 24px rgba(240, 101, 149, 0.16);
-        animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        margin: 12px 0 18px;
+        box-shadow:
+            0 14px 32px rgba(214, 51, 108, 0.2),
+            inset 0 2px 3px rgba(255, 255, 255, 0.95);
+        animation: popGlass 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
     }}
-    .treat-box-title {{
-        color: #d6336c !important;
-        font-size: 1.55rem;
+    .treat-reveal-title {{
+        color: #c9184a !important;
+        font-size: 1.6rem;
         font-weight: 700;
         margin-bottom: 6px;
+        text-shadow: 0 1px 10px rgba(255, 255, 255, 0.9);
     }}
-    .treat-box-msg {{
-        color: #862e59 !important;
-        font-size: 1.3rem;
+    .treat-reveal-msg {{
+        color: #701a45 !important;
+        font-size: 1.32rem;
         font-weight: 700;
         line-height: 1.45;
         margin: 0;
+        text-shadow: 0 1px 10px rgba(255, 255, 255, 0.85);
     }}
-    @keyframes popIn {{
+    @keyframes popGlass {{
         0% {{ transform: scale(0.92); opacity: 0; }}
         100% {{ transform: scale(1); opacity: 1; }}
     }}
 
-    /* Non-blocking floating ambient + burst particles */
+    /* Non-blocking floating sparkle particles */
     .particle-layer {{
         position: fixed;
         inset: 0;
@@ -361,6 +443,15 @@ st.markdown(
         }}
     }}
     </style>
+
+    <!-- Glowing Blurred Bokeh Orbs Behind the Frosted Glass -->
+    <div class="bokeh-canvas">
+        <div class="bokeh-orb orb-1"></div>
+        <div class="bokeh-orb orb-2"></div>
+        <div class="bokeh-orb orb-3"></div>
+        <div class="bokeh-orb orb-4"></div>
+        <div class="bokeh-orb orb-5"></div>
+    </div>
     """,
     unsafe_allow_html=True,
 )
@@ -384,28 +475,29 @@ for _ in range(count):
 particles_html += "</div>"
 st.markdown(particles_html, unsafe_allow_html=True)
 
-# Hero Card Content
+# Redesigned Frosted Glass Hero Section
 st.markdown(
     """
-    <div class="bow-wrap"><div class="bow-badge">🎀</div></div>
-    <div class="pill-tag"><span>✨ Sweet Birthday Vibes ✨</span></div>
+    <div class="glass-top-bar">
+        <div class="glass-emblem">🎀</div>
+        <div class="glass-chip">✨ Dreamy Birthday Edition ✨</div>
+    </div>
     <div class="hero-title">Hi Khadija!</div>
-    <div class="birthday-banner">
-        <div class="birthday-emoji">🎂 🎁 🎀</div>
+    <div class="birthday-glass-card">
+        <div class="birthday-icons">🎂 🎁 🎀</div>
         <p class="birthday-text">Hope you have figured out what you are giving me for my birthday</p>
     </div>
     """,
     unsafe_allow_html=True,
 )
 
+# Frosted Glass Sweet Note Card
 st.markdown(
-    f'<div class="note-card">{NOTES[st.session_state.note_idx]}</div>',
+    f'<div class="note-glass-card">{NOTES[st.session_state.note_idx]}</div>',
     unsafe_allow_html=True,
 )
 
-st.markdown('<div class="cute-divider">🍓 🦋 🌷 🎂 🎁</div>', unsafe_allow_html=True)
-
-# Main action buttons using reliable on_click callbacks
+# Main Action Frosted Pill Buttons
 col1, col2 = st.columns(2)
 with col1:
     st.button(
@@ -425,19 +517,18 @@ with col2:
         use_container_width=True,
     )
 
-# Cute virtual treat picker
+# Frosted Virtual Treat Picker Section
 st.markdown(
-    '<div class="section-label">Pick a virtual treat for Khadija 💕</div>',
+    '<div class="section-glass-header">Pick a virtual treat for Khadija 💕</div>',
     unsafe_allow_html=True,
 )
 
-# Show selected treat reveal card right above the buttons so it's immediately visible!
 if st.session_state.selected_treat_msg:
     st.markdown(
         f"""
-        <div class="treat-box">
-            <div class="treat-box-title">{st.session_state.selected_treat_title}</div>
-            <p class="treat-box-msg">{st.session_state.selected_treat_msg}</p>
+        <div class="treat-glass-reveal">
+            <div class="treat-reveal-title">{st.session_state.selected_treat_title}</div>
+            <p class="treat-reveal-msg">{st.session_state.selected_treat_msg}</p>
         </div>
         """,
         unsafe_allow_html=True,

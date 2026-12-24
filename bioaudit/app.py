@@ -9,13 +9,15 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-# Initialize session state
+# Initialize session state cleanly
 if "note_idx" not in st.session_state:
     st.session_state.note_idx = 0
 if "magic_burst" not in st.session_state:
     st.session_state.magic_burst = 0
-if "selected_treat" not in st.session_state:
-    st.session_state.selected_treat = None
+if "selected_treat_title" not in st.session_state:
+    st.session_state.selected_treat_title = None
+if "selected_treat_msg" not in st.session_state:
+    st.session_state.selected_treat_msg = None
 
 NOTES = [
     "Sending you a pocket full of sunshine, pink skies, and endless sparkles today 🌸💖",
@@ -25,12 +27,48 @@ NOTES = [
     "Main character energy, always! Keep shining like the star you are 🌟💗",
 ]
 
-TREATS = {
-    "🎁 Mystery Gift": "Unwrapping all the love, surprises, and best wishes just for you! 🎁💖",
-    "🎂 Birthday Cake": "Make the biggest wish, Khadija! Extra pink frosting included! 🎂✨",
-    "🍓 Strawberries": "Sweet, fresh, and berry adorable — just like you! 🍓💕",
-    "🧸 Plush Teddy": "Sending you the biggest, warmest virtual bear hug today! 🧸🌸",
-}
+TREATS = [
+    (
+        "🎁 Mystery Gift",
+        "🎁 Surprise Gift Unlocked!",
+        "Unwrapping all the love, surprises, and best wishes just for you, Khadija! 🎁💖",
+    ),
+    (
+        "🎂 Birthday Cake",
+        "🎂 Sweetest Birthday Cake!",
+        "Make the biggest wish, Khadija! Extra pink frosting and sprinkles included! 🎂✨",
+    ),
+    (
+        "🍓 Strawberries",
+        "🍓 Berry Sweet Treat!",
+        "Sweet, fresh, and berry adorable — just like you! 🍓💕",
+    ),
+    (
+        "🧸 Plush Teddy",
+        "🧸 Warmest Bear Hug!",
+        "Sending you the biggest, coziest virtual teddy bear hug today! 🧸🌸",
+    ),
+]
+
+
+# Reliable Streamlit button callbacks (no double-rerun race conditions)
+def trigger_magic():
+    st.session_state.magic_burst += 1
+    st.toast("Sending extra sparkles & birthday magic to Khadija! 💖✨")
+
+
+def next_sweet_note():
+    st.session_state.note_idx = (st.session_state.note_idx + 1) % len(NOTES)
+    st.session_state.magic_burst += 1
+    st.toast("New sweet note for Khadija! 💌🌸")
+
+
+def pick_treat(title: str, message: str):
+    st.session_state.selected_treat_title = title
+    st.session_state.selected_treat_msg = message
+    st.session_state.magic_burst += 1
+    st.toast(f"{title} 💖")
+
 
 burst_id = st.session_state.magic_burst
 
@@ -59,12 +97,12 @@ st.markdown(
         100% {{ background-position: 0% 50%; }}
     }}
 
-    /* Frosted glass coquette card — widened to comfortably showcase BIG text */
+    /* Frosted glass coquette card */
     [data-testid="stMainBlockContainer"] {{
-        max-width: 680px !important;
-        margin: 2rem auto !important;
-        padding: 2.8rem 2.4rem 2.4rem !important;
-        background: rgba(255, 255, 255, 0.88) !important;
+        max-width: 700px !important;
+        margin: 1.8rem auto !important;
+        padding: 2.6rem 2.4rem 2.4rem !important;
+        background: rgba(255, 255, 255, 0.9) !important;
         backdrop-filter: blur(18px);
         -webkit-backdrop-filter: blur(18px);
         border-radius: 38px !important;
@@ -75,6 +113,8 @@ st.markdown(
             0 22px 55px rgba(214, 51, 108, 0.18),
             0 0 0 10px rgba(255, 222, 235, 0.55);
         color: #862e59 !important;
+        position: relative;
+        z-index: 5;
     }}
 
     [data-testid="stMainBlockContainer"] p,
@@ -127,7 +167,7 @@ st.markdown(
     /* EXTRA BIG cursive gradient title */
     .hero-title {{
         font-family: 'Pacifico', cursive !important;
-        font-size: clamp(3.6rem, 9vw, 4.7rem);
+        font-size: clamp(3.6rem, 9vw, 4.8rem);
         line-height: 1.22;
         text-align: center;
         margin: 10px 0 18px;
@@ -161,7 +201,7 @@ st.markdown(
     }}
     .birthday-text {{
         color: #b5175c !important;
-        font-size: clamp(1.5rem, 4vw, 1.85rem);
+        font-size: clamp(1.5rem, 4vw, 1.88rem);
         font-weight: 700;
         line-height: 1.4;
         margin: 0;
@@ -196,75 +236,111 @@ st.markdown(
         text-align: center;
         color: #a61e4d !important;
         font-weight: 700;
-        font-size: 1.35rem;
-        margin: 22px 0 12px;
+        font-size: 1.4rem;
+        margin: 22px 0 14px;
     }}
 
-    /* Style Streamlit buttons into BIG cute pink pills */
+    /* Style Streamlit buttons into BIG clickable pink pills across all Streamlit versions */
+    div.stButton {{
+        position: relative !important;
+        z-index: 20 !important;
+    }}
     div.stButton > button {{
-        width: 100%;
+        width: 100% !important;
         border-radius: 999px !important;
         font-family: 'Quicksand', sans-serif !important;
         font-weight: 700 !important;
         font-size: 1.25rem !important;
         padding: 0.85rem 1.4rem !important;
-        min-height: 58px !important;
+        min-height: 60px !important;
+        cursor: pointer !important;
+        pointer-events: auto !important;
         transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
     }}
     div.stButton > button p {{
         font-size: 1.25rem !important;
         font-weight: 700 !important;
+        margin: 0 !important;
     }}
 
-    /* Primary button */
-    div.stButton > button[kind="primary"] {{
+    /* Primary button (compatible with both old `kind` and new `data-testid`) */
+    div.stButton > button[kind="primary"],
+    div.stButton > button[data-testid="stBaseButton-primary"] {{
         background: linear-gradient(135deg, #ff7eb3 0%, #f06595 50%, #e64980 100%) !important;
         color: #ffffff !important;
         border: none !important;
         box-shadow: 0 10px 24px rgba(230, 73, 128, 0.35) !important;
     }}
-    div.stButton > button[kind="primary"]:hover {{
+    div.stButton > button[kind="primary"] p,
+    div.stButton > button[data-testid="stBaseButton-primary"] p {{
+        color: #ffffff !important;
+    }}
+    div.stButton > button[kind="primary"]:hover,
+    div.stButton > button[data-testid="stBaseButton-primary"]:hover {{
         transform: translateY(-3px) scale(1.02) !important;
         box-shadow: 0 14px 28px rgba(230, 73, 128, 0.48) !important;
     }}
 
     /* Secondary buttons */
-    div.stButton > button[kind="secondary"] {{
+    div.stButton > button[kind="secondary"],
+    div.stButton > button[data-testid="stBaseButton-secondary"] {{
         background: #fff0f6 !important;
         color: #d6336c !important;
-        border: 2px solid #faa2c1 !important;
+        border: 2.5px solid #faa2c1 !important;
+        box-shadow: 0 6px 16px rgba(240, 101, 149, 0.14) !important;
     }}
-    div.stButton > button[kind="secondary"]:hover {{
+    div.stButton > button[kind="secondary"] p,
+    div.stButton > button[data-testid="stBaseButton-secondary"] p {{
+        color: #d6336c !important;
+    }}
+    div.stButton > button[kind="secondary"]:hover,
+    div.stButton > button[data-testid="stBaseButton-secondary"]:hover {{
         background: #ffdeeb !important;
         border-color: #f06595 !important;
-        transform: translateY(-2px) !important;
+        transform: translateY(-2px) scale(1.02) !important;
     }}
 
     /* BIG Treat reaction banner */
     .treat-box {{
-        background: #fff0f6;
-        border: 2px dashed #f06595;
-        border-radius: 22px;
-        padding: 18px 20px;
+        background: linear-gradient(135deg, #fff0f6, #f8f0fc);
+        border: 2.5px dashed #f06595;
+        border-radius: 24px;
+        padding: 20px 24px;
         text-align: center;
-        color: #a61e4d !important;
+        margin: 14px 0 16px;
+        box-shadow: 0 10px 24px rgba(240, 101, 149, 0.16);
+        animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }}
+    .treat-box-title {{
+        color: #d6336c !important;
+        font-size: 1.55rem;
         font-weight: 700;
-        font-size: 1.35rem;
+        margin-bottom: 6px;
+    }}
+    .treat-box-msg {{
+        color: #862e59 !important;
+        font-size: 1.3rem;
+        font-weight: 700;
         line-height: 1.45;
-        margin-top: 16px;
+        margin: 0;
+    }}
+    @keyframes popIn {{
+        0% {{ transform: scale(0.92); opacity: 0; }}
+        100% {{ transform: scale(1); opacity: 1; }}
     }}
 
-    /* Floating ambient + burst particles */
+    /* Non-blocking floating ambient + burst particles */
     .particle-layer {{
         position: fixed;
         inset: 0;
-        pointer-events: none;
+        pointer-events: none !important;
         overflow: hidden;
         z-index: 9999;
     }}
     .burst-item-{burst_id} {{
         position: absolute;
         bottom: -45px;
+        pointer-events: none !important;
         animation: riseMagic_{burst_id} ease-out forwards;
         opacity: 0;
     }}
@@ -316,7 +392,7 @@ st.markdown(
     <div class="hero-title">Hi Khadija!</div>
     <div class="birthday-banner">
         <div class="birthday-emoji">🎂 🎁 🎀</div>
-        <p class="birthday-text">Hope you have figured out what you giving me for my birthday</p>
+        <p class="birthday-text">Hope you have figured out what you are giving me for my birthday</p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -329,19 +405,25 @@ st.markdown(
 
 st.markdown('<div class="cute-divider">🍓 🦋 🌷 🎂 🎁</div>', unsafe_allow_html=True)
 
-# Main action buttons
+# Main action buttons using reliable on_click callbacks
 col1, col2 = st.columns(2)
 with col1:
-    if st.button("Tap for Magic ✨", type="primary"):
-        st.session_state.magic_burst += 1
-        st.toast("Sending extra sparkles & birthday magic to Khadija! 💖🎂")
-        st.rerun()
+    st.button(
+        "Tap for Magic ✨",
+        key="btn_magic",
+        type="primary",
+        on_click=trigger_magic,
+        use_container_width=True,
+    )
 
 with col2:
-    if st.button("New Sweet Note 💌", type="secondary"):
-        st.session_state.note_idx = (st.session_state.note_idx + 1) % len(NOTES)
-        st.session_state.magic_burst += 1
-        st.rerun()
+    st.button(
+        "New Sweet Note 💌",
+        key="btn_note",
+        type="secondary",
+        on_click=next_sweet_note,
+        use_container_width=True,
+    )
 
 # Cute virtual treat picker
 st.markdown(
@@ -349,16 +431,26 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-t_cols = st.columns(2)
-for idx, (label, message) in enumerate(TREATS.items()):
-    with t_cols[idx % 2]:
-        if st.button(label, key=f"treat_{idx}", type="secondary"):
-            st.session_state.selected_treat = message
-            st.session_state.magic_burst += 1
-            st.rerun()
-
-if st.session_state.selected_treat:
+# Show selected treat reveal card right above the buttons so it's immediately visible!
+if st.session_state.selected_treat_msg:
     st.markdown(
-        f'<div class="treat-box">{st.session_state.selected_treat}</div>',
+        f"""
+        <div class="treat-box">
+            <div class="treat-box-title">{st.session_state.selected_treat_title}</div>
+            <p class="treat-box-msg">{st.session_state.selected_treat_msg}</p>
+        </div>
+        """,
         unsafe_allow_html=True,
     )
+
+t_cols = st.columns(2)
+for idx, (label, reveal_title, message) in enumerate(TREATS):
+    with t_cols[idx % 2]:
+        st.button(
+            label,
+            key=f"treat_btn_{idx}",
+            type="secondary",
+            on_click=pick_treat,
+            args=(reveal_title, message),
+            use_container_width=True,
+        )

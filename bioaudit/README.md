@@ -1,4 +1,4 @@
-# Hi Khadija ✨ — Cute Pastel Streamlit App
+# Hi Khadija ✨ — Cute Pastel Streamlit App (v2)
 
 ## How to Run
 
